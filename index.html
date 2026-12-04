@@ -459,4 +459,155 @@ function resetStudentForm(){
 $("cancelStudentEdit").addEventListener("click",resetStudentForm);
 
 async function deleteStudent(student){
-  const ok=confirm("Excluir "+student.full_name+"? Os treinos e registros vinculados também poderão ser apagados. Essa ação não pode ser 
+  const ok=confirm("Excluir "+student.full_name+"? Os treinos e registros vinculados também poderão ser apagados. Essa ação não pode ser desfeita.");
+  if(!ok)return;
+  const {error}=await db.from("students").delete().eq("id",student.id);
+  if(error){alert("Erro ao excluir: "+error.message);return;}
+  if(editingStudentId===student.id)resetStudentForm();
+  $("studentMessage").textContent="Aluno excluído.";
+  await loadStudents();
+}
+
+/* EXERCÍCIOS */
+
+async function loadExercises(){
+  $("exerciseList").innerHTML='<div class="empty">Carregando exercícios...</div>';
+  const {data,error}=await db.from("exercises")
+    .select("id,name,description,video_url,created_at")
+    .order("name",{ascending:true});
+
+  if(error){
+    $("exerciseList").innerHTML='<div class="empty">Erro ao carregar exercícios: '+escapeHtml(error.message)+'</div>';
+    return;
+  }
+
+  exercisesCache=data||[];
+  renderExercises();
+}
+
+function renderExercises(){
+  const term=$("searchExercises").value.trim().toLowerCase();
+  const filtered=exercisesCache.filter(ex=>
+    (ex.name||"").toLowerCase().includes(term)||
+    (ex.description||"").toLowerCase().includes(term)
+  );
+
+  if(!filtered.length){
+    $("exerciseList").innerHTML='<div class="empty">Nenhum exercício encontrado.<br>Cadastre seu primeiro exercício acima.</div>';
+    return;
+  }
+
+  $("exerciseList").innerHTML=filtered.map(ex=>`
+    <div class="exercise">
+      <div class="exercise-name">${escapeHtml(ex.name)}</div>
+      ${ex.description?`<div class="exercise-description">${escapeHtml(ex.description)}</div>`:""}
+      ${ex.video_url?`<a class="video-link" href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener noreferrer">▶ Assistir vídeo demonstrativo</a>`:""}
+      <div class="exercise-actions">
+        <button class="secondary" data-edit-exercise="${ex.id}">Editar</button>
+        <button class="danger" data-delete-exercise="${ex.id}">Excluir</button>
+      </div>
+    </div>
+  `).join("");
+
+  $("exerciseList").querySelectorAll("[data-edit-exercise]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      startExerciseEdit(exercisesCache.find(ex=>ex.id===btn.dataset.editExercise));
+    });
+  });
+
+  $("exerciseList").querySelectorAll("[data-delete-exercise]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      deleteExercise(exercisesCache.find(ex=>ex.id===btn.dataset.deleteExercise));
+    });
+  });
+}
+
+$("searchExercises").addEventListener("input",renderExercises);
+$("refreshExercises").addEventListener("click",loadExercises);
+
+$("exerciseForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const name=$("exerciseName").value.trim();
+  const description=$("exerciseDescription").value.trim()||null;
+  const video_url=$("exerciseVideo").value.trim()||null;
+
+  if(video_url){
+    try{
+      const parsed=new URL(video_url);
+      if(!["youtube.com","www.youtube.com","youtu.be","m.youtube.com"].includes(parsed.hostname)){
+        $("exerciseMessage").textContent="Use um link válido do YouTube.";
+        return;
+      }
+    }catch{
+      $("exerciseMessage").textContent="O link do vídeo não parece válido.";
+      return;
+    }
+  }
+
+  $("saveExerciseButton").disabled=true;
+  $("exerciseMessage").textContent="Salvando...";
+
+  const payload={name,description,video_url};
+  let result;
+
+  if(editingExerciseId){
+    result=await db.from("exercises").update(payload).eq("id",editingExerciseId);
+  }else{
+    result=await db.from("exercises").insert(payload);
+  }
+
+  $("saveExerciseButton").disabled=false;
+
+  if(result.error){
+    $("exerciseMessage").textContent="Não foi possível salvar: "+result.error.message;
+    return;
+  }
+
+  $("exerciseMessage").textContent=editingExerciseId?"Exercício atualizado!":"Exercício cadastrado!";
+  resetExerciseForm();
+  await loadExercises();
+});
+
+function startExerciseEdit(ex){
+  editingExerciseId=ex.id;
+  $("exerciseName").value=ex.name||"";
+  $("exerciseDescription").value=ex.description||"";
+  $("exerciseVideo").value=ex.video_url||"";
+  $("exerciseFormTitle").textContent="Editar exercício";
+  $("saveExerciseButton").textContent="Salvar alterações";
+  $("cancelExerciseEdit").classList.remove("hidden");
+  $("exerciseMessage").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetExerciseForm(){
+  editingExerciseId=null;
+  $("exerciseForm").reset();
+  $("exerciseFormTitle").textContent="Novo exercício";
+  $("saveExerciseButton").textContent="Cadastrar exercício";
+  $("cancelExerciseEdit").classList.add("hidden");
+}
+
+$("cancelExerciseEdit").addEventListener("click",resetExerciseForm);
+
+async function deleteExercise(ex){
+  const ok=confirm("Excluir o exercício "+ex.name+"?\n\nSe ele já estiver sendo utilizado em prescrições de treino, o banco poderá impedir a exclusão.");
+  if(!ok)return;
+
+  const {error}=await db.from("exercises").delete().eq("id",ex.id);
+
+  if(error){
+    alert("Não foi possível excluir este exercício. Ele pode estar sendo utilizado em algum treino.\n\n"+error.message);
+    return;
+  }
+
+  if(editingExerciseId===ex.id)resetExerciseForm();
+  $("exerciseMessage").textContent="Exercício excluído.";
+  await loadExercises();
+}
+
+checkSession();
+</script>
+</body>
+</html>
