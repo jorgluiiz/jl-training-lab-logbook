@@ -48,7 +48,14 @@
 
     h2 {
       font-size: 21px;
+      margin-bottom: 12px;
+    }
+
+    .description {
+      color: #999;
+      font-size: 13px;
       margin-bottom: 24px;
+      line-height: 1.5;
     }
 
     input {
@@ -81,12 +88,6 @@
     .primary {
       background: #f0f0f0;
       color: #17191d;
-    }
-
-    .google {
-      background: #292d34;
-      color: white;
-      border: 1px solid #414650;
     }
 
     .switch {
@@ -125,7 +126,11 @@
     <div class="subtitle">TRAINING LAB</div>
 
     <section id="loginScreen">
-      <h2 id="formTitle">Acesse sua conta</h2>
+      <h2 id="formTitle">Bem-vindo de volta</h2>
+
+      <p class="description" id="formDescription">
+        Entre na sua conta para acessar seu treinamento.
+      </p>
 
       <form id="authForm">
         <input
@@ -149,10 +154,6 @@
         </button>
       </form>
 
-      <button class="google" id="googleButton">
-        Continuar com Google
-      </button>
-
       <button class="switch" id="switchButton">
         Não tem uma conta? Cadastre-se
       </button>
@@ -162,9 +163,11 @@
 
     <section id="welcomeScreen" class="hidden">
       <h2>Login realizado!</h2>
+
       <div class="welcome">
         Você está conectado como:<br>
         <strong id="userEmail"></strong>
+
         <p style="margin-top: 20px;">
           Seu ambiente JL Training Lab está sendo preparado.
         </p>
@@ -191,6 +194,7 @@
     const welcomeScreen = document.getElementById("welcomeScreen");
     const message = document.getElementById("message");
     const formTitle = document.getElementById("formTitle");
+    const formDescription = document.getElementById("formDescription");
     const submitButton = document.getElementById("submitButton");
     const switchButton = document.getElementById("switchButton");
 
@@ -203,8 +207,9 @@
     function showLoggedIn(user) {
       loginScreen.classList.add("hidden");
       welcomeScreen.classList.remove("hidden");
+
       document.getElementById("userEmail").textContent =
-        user.email || "Conta Google";
+        user.email || "Conta conectada";
     }
 
     function showLogin() {
@@ -216,11 +221,15 @@
       isSignUp = !isSignUp;
 
       formTitle.textContent = isSignUp
-        ? "Criar sua conta"
-        : "Acesse sua conta";
+        ? "Crie sua conta"
+        : "Bem-vindo de volta";
+
+      formDescription.textContent = isSignUp
+        ? "Cadastre-se para acessar seu treinamento."
+        : "Entre na sua conta para acessar seu treinamento.";
 
       submitButton.textContent = isSignUp
-        ? "Cadastrar"
+        ? "Criar conta"
         : "Entrar";
 
       switchButton.textContent = isSignUp
@@ -279,24 +288,8 @@
           showMessage(error.message);
         } finally {
           submitButton.disabled = false;
-          submitButton.textContent = isSignUp ? "Cadastrar" : "Entrar";
+          submitButton.textContent = isSignUp ? "Criar conta" : "Entrar";
         }
-      }
-    );
-
-    document.getElementById("googleButton").addEventListener(
-      "click",
-      async () => {
-        showMessage("Conectando com Google...");
-
-        const { error } = await client.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: window.location.href
-          }
-        });
-
-        if (error) showMessage(error.message);
       }
     );
 
