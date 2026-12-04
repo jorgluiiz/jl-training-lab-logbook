@@ -2,334 +2,388 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JL Training Lab</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background: #17191d;
-      color: #f5f5f5;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-    }
-
-    .logo {
-      font-size: 34px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      color: #999;
-      font-size: 12px;
-      letter-spacing: 4px;
-      margin-bottom: 38px;
-    }
-
-    h2 {
-      font-size: 21px;
-      margin-bottom: 12px;
-    }
-
-    .description {
-      color: #999;
-      font-size: 13px;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }
-
-    input {
-      width: 100%;
-      padding: 16px;
-      margin-bottom: 13px;
-      border: 1px solid #363a42;
-      border-radius: 8px;
-      background: #22252b;
-      color: white;
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #aaa;
-    }
-
-    button {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .primary {
-      background: #f0f0f0;
-      color: #17191d;
-    }
-
-    .switch {
-      background: transparent;
-      color: #bbb;
-      font-weight: normal;
-      margin-top: 18px;
-    }
-
-    #message {
-      color: #ccc;
-      font-size: 13px;
-      line-height: 1.5;
-      margin-top: 18px;
-      min-height: 20px;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .welcome {
-      margin-top: 20px;
-      color: #bbb;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JL Training Lab</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#17191d;color:#f2f2f2;
+  font-family:Arial,sans-serif;padding:24px 16px;
+}
+.container{max-width:520px;margin:auto}
+.logo{text-align:center;margin:20px 0 30px}
+.logo strong{font-size:30px;letter-spacing:3px}
+.logo span{display:block;color:#999;font-size:12px;letter-spacing:4px;margin-top:5px}
+h2{font-size:21px;margin-bottom:8px}
+.subtitle{color:#999;font-size:14px;margin-bottom:22px}
+.card{
+  background:#22252b;border:1px solid #343840;
+  border-radius:12px;padding:20px;margin-bottom:16px;
+}
+input{
+  width:100%;padding:14px;margin:7px 0 14px;
+  border-radius:7px;border:1px solid #444;
+  background:#17191d;color:white;font-size:15px;
+}
+label{font-size:13px;color:#bbb}
+button{
+  border:0;border-radius:7px;padding:13px 16px;
+  background:#e5e5e5;color:#17191d;font-weight:bold;
+  font-size:14px;cursor:pointer;
+}
+button:disabled{opacity:.5}
+.primary{width:100%}
+.secondary{background:#343840;color:white}
+.danger{background:#633737;color:white}
+.link{
+  display:block;text-align:center;color:#bbb;
+  margin-top:18px;font-size:14px;cursor:pointer;
+}
+.message{font-size:13px;color:#bbb;margin-top:12px}
+.hidden{display:none!important}
+.student{
+  background:#292d34;border-radius:8px;
+  padding:14px;margin-top:10px;
+}
+.student-top{display:flex;justify-content:space-between;gap:10px}
+.student-name{font-weight:bold;overflow-wrap:anywhere}
+.student-email{font-size:13px;color:#aaa;margin-top:5px;overflow-wrap:anywhere}
+.status{font-size:11px;color:#e4c77b;margin-top:9px}
+.status.linked{color:#8bd5a5}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1;padding:10px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topbar button{padding:9px 12px}
+.empty{text-align:center;color:#999;padding:24px 0;font-size:14px}
+</style>
 </head>
-
 <body>
+<div class="container">
 
-  <main class="container">
+  <div class="logo">
+    <strong>JL</strong>
+    <span>TRAINING LAB</span>
+  </div>
 
-    <div class="logo">JL</div>
-    <div class="subtitle">TRAINING LAB</div>
+  <section id="authScreen" class="card">
+    <h2 id="authTitle">Bem-vindo de volta</h2>
+    <p class="subtitle" id="authSubtitle">Entre na sua conta para continuar.</p>
 
-    <section id="loginScreen">
-      <h2 id="formTitle">Bem-vindo de volta</h2>
-
-      <p class="description" id="formDescription">
-        Entre na sua conta para acessar seu treinamento.
-      </p>
-
-      <form id="authForm">
-        <input
-          type="email"
-          id="email"
-          placeholder="E-mail"
-          autocomplete="email"
-          required
-        >
-
-        <input
-          type="password"
-          id="password"
-          placeholder="Senha"
-          autocomplete="current-password"
-          required
-        >
-
-        <button type="submit" class="primary" id="submitButton">
-          Entrar
-        </button>
-      </form>
-
-      <button class="switch" id="switchButton">
-        Não tem uma conta? Cadastre-se
-      </button>
-
-      <div id="message"></div>
-    </section>
-
-    <section id="welcomeScreen" class="hidden">
-      <h2>Login realizado!</h2>
-
-      <div class="welcome">
-        Você está conectado como:<br>
-        <strong id="userEmail"></strong>
-
-        <p style="margin-top: 20px;">
-          Seu ambiente JL Training Lab está sendo preparado.
-        </p>
+    <form id="authForm">
+      <div id="nameField" class="hidden">
+        <label>Nome completo</label>
+        <input id="signupName" type="text" placeholder="Seu nome">
       </div>
 
-      <button class="primary" id="logoutButton">
-        Sair da conta
-      </button>
-    </section>
+      <label>E-mail</label>
+      <input id="email" type="email" required placeholder="seu@email.com">
 
-  </main>
+      <label>Senha</label>
+      <input id="password" type="password" required minlength="6" placeholder="Sua senha">
 
-  <script>
-    const SUPABASE_URL = "https://blkimyefzjlsqijdulpk.supabase.co";
+      <button class="primary" id="authButton" type="submit">Entrar</button>
+    </form>
 
-    const SUPABASE_KEY = "sb_publishable_q4O0sPDZGQWBQmUaXuT-Lg_jzp9uE60";
+    <div class="link" id="toggleAuth">Não tem uma conta? Criar conta</div>
+    <p class="message" id="authMessage"></p>
+  </section>
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  <section id="adminScreen" class="hidden">
+    <div class="topbar">
+      <div>
+        <h2>Painel administrativo</h2>
+        <p class="subtitle">Gerenciamento de alunos</p>
+      </div>
+      <button class="secondary" id="logoutButton">Sair</button>
+    </div>
 
-    const loginScreen = document.getElementById("loginScreen");
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const message = document.getElementById("message");
-    const formTitle = document.getElementById("formTitle");
-    const formDescription = document.getElementById("formDescription");
-    const submitButton = document.getElementById("submitButton");
-    const switchButton = document.getElementById("switchButton");
+    <div class="card">
+      <h2 id="formTitle">Novo aluno</h2>
+      <p class="subtitle">Cadastre o aluno antes de ele criar sua conta.</p>
 
-    let isSignUp = false;
+      <form id="studentForm">
+        <label>Nome completo</label>
+        <input id="studentName" required placeholder="Nome do aluno">
 
-    function showMessage(text) {
-      message.textContent = text;
-    }
+        <label>E-mail</label>
+        <input id="studentEmail" type="email" required placeholder="aluno@email.com">
 
-    function showLoggedIn(user) {
-      loginScreen.classList.add("hidden");
-      welcomeScreen.classList.remove("hidden");
+        <button class="primary" id="saveStudentButton" type="submit">
+          Cadastrar aluno
+        </button>
+        <button class="secondary primary hidden" id="cancelEdit" type="button" style="margin-top:8px">
+          Cancelar edição
+        </button>
+      </form>
+      <p class="message" id="studentMessage"></p>
+    </div>
 
-      document.getElementById("userEmail").textContent =
-        user.email || "Conta conectada";
-    }
+    <div class="card">
+      <div class="topbar">
+        <h2>Meus alunos</h2>
+        <button class="secondary" id="refreshButton">Atualizar</button>
+      </div>
+      <div id="studentList"></div>
+    </div>
+  </section>
 
-    function showLogin() {
-      welcomeScreen.classList.add("hidden");
-      loginScreen.classList.remove("hidden");
-    }
+  <section id="studentScreen" class="card hidden">
+    <h2>Área do aluno</h2>
+    <p class="subtitle">Sua conta está conectada.</p>
+    <p class="message">A área de treinos será construída na próxima etapa.</p>
+    <button class="secondary primary" id="studentLogout">Sair</button>
+  </section>
 
-    switchButton.addEventListener("click", () => {
-      isSignUp = !isSignUp;
+</div>
 
-      formTitle.textContent = isSignUp
-        ? "Crie sua conta"
-        : "Bem-vindo de volta";
+<script>
+const SUPABASE_URL = "https://blkimyefzjlsqijdulpk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_q4O0sPDZGQWBQmUaXuT-Lg_jzp9uE60";
 
-      formDescription.textContent = isSignUp
-        ? "Cadastre-se para acessar seu treinamento."
-        : "Entre na sua conta para acessar seu treinamento.";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      submitButton.textContent = isSignUp
-        ? "Criar conta"
-        : "Entrar";
+let isSignup = false;
+let editingId = null;
 
-      switchButton.textContent = isSignUp
-        ? "Já tem uma conta? Entrar"
-        : "Não tem uma conta? Cadastre-se";
+const $ = id => document.getElementById(id);
 
-      document.getElementById("password").value = "";
-      showMessage("");
-    });
+function showScreen(screen) {
+  ["authScreen","adminScreen","studentScreen"].forEach(id => {
+    $(id).classList.add("hidden");
+  });
+  $(screen).classList.remove("hidden");
+}
 
-    document.getElementById("authForm").addEventListener(
-      "submit",
-      async (event) => {
-        event.preventDefault();
+function authMode() {
+  isSignup = !isSignup;
+  $("authTitle").textContent = isSignup ? "Crie sua conta" : "Bem-vindo de volta";
+  $("authSubtitle").textContent = isSignup
+    ? "Preencha os dados para criar sua conta."
+    : "Entre na sua conta para continuar.";
+  $("authButton").textContent = isSignup ? "Criar conta" : "Entrar";
+  $("toggleAuth").textContent = isSignup
+    ? "Já tem uma conta? Entrar"
+    : "Não tem uma conta? Criar conta";
+  $("nameField").classList.toggle("hidden", !isSignup);
+  $("authMessage").textContent = "";
+}
 
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
+$("toggleAuth").addEventListener("click", authMode);
 
-        submitButton.disabled = true;
-        submitButton.textContent = "Aguarde...";
-        showMessage("");
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("authButton").disabled = true;
+  $("authMessage").textContent = "Aguarde...";
 
-        try {
-          if (isSignUp) {
-            const { data, error } = await client.auth.signUp({
-              email,
-              password,
-              options: {
-                emailRedirectTo: window.location.href
-              }
-            });
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-            if (error) throw error;
+  let result;
 
-            if (data.session) {
-              showLoggedIn(data.user);
-            } else {
-              showMessage(
-                "Cadastro iniciado! Confira seu e-mail para confirmar a conta."
-              );
-            }
-
-          } else {
-            const { data, error } =
-              await client.auth.signInWithPassword({
-                email,
-                password
-              });
-
-            if (error) throw error;
-
-            showLoggedIn(data.user);
-          }
-
-        } catch (error) {
-          showMessage(error.message);
-        } finally {
-          submitButton.disabled = false;
-          submitButton.textContent = isSignUp ? "Criar conta" : "Entrar";
-        }
-      }
-    );
-
-    document.getElementById("logoutButton").addEventListener(
-      "click",
-      async () => {
-        const { error } = await client.auth.signOut();
-
-        if (error) {
-          showMessage(error.message);
-          return;
-        }
-
-        showLogin();
-      }
-    );
-
-    async function checkSession() {
-      const { data, error } = await client.auth.getSession();
-
-      if (error) {
-        showMessage(error.message);
-        return;
-      }
-
-      if (data.session) {
-        showLoggedIn(data.session.user);
-      }
-    }
-
-    client.auth.onAuthStateChange((event, session) => {
-      if (session) {
-        showLoggedIn(session.user);
-      } else if (event === "SIGNED_OUT") {
-        showLogin();
+  if (isSignup) {
+    result = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: $("signupName").value.trim() },
+        emailRedirectTo: window.location.href
       }
     });
+  } else {
+    result = await db.auth.signInWithPassword({ email, password });
+  }
 
-    checkSession();
-  </script>
+  $("authButton").disabled = false;
 
+  if (result.error) {
+    $("authMessage").textContent = result.error.message;
+    return;
+  }
+
+  if (isSignup && !result.data.session) {
+    $("authMessage").textContent =
+      "Cadastro iniciado! Confira seu e-mail para confirmar a conta.";
+    return;
+  }
+
+  if (result.data.session) await loadApp(result.data.session.user);
+});
+
+async function loadApp(user) {
+  showScreen("authScreen");
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("role")
+    .eq("user_id", user.id)
+    .single();
+
+  if (error || !profile) {
+    $("authMessage").textContent = "Não foi possível identificar seu perfil.";
+    return;
+  }
+
+  if (profile.role === "admin") {
+    showScreen("adminScreen");
+    loadStudents();
+  } else {
+    showScreen("studentScreen");
+  }
+}
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+  if (data.session) await loadApp(data.session.user);
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") showScreen("authScreen");
+});
+
+$("logoutButton").addEventListener("click", () => db.auth.signOut());
+$("studentLogout").addEventListener("click", () => db.auth.signOut());
+
+async function loadStudents() {
+  $("studentList").innerHTML = '<div class="empty">Carregando alunos...</div>';
+
+  const { data, error } = await db
+    .from("students")
+    .select("id, full_name, email, user_id, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("studentList").innerHTML =
+      '<div class="empty">Erro ao carregar alunos: ' + escapeHtml(error.message) + '</div>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    $("studentList").innerHTML =
+      '<div class="empty">Nenhum aluno cadastrado ainda.</div>';
+    return;
+  }
+
+  $("studentList").innerHTML = data.map(student => `
+    <div class="student">
+      <div class="student-top">
+        <div class="student-name">${escapeHtml(student.full_name)}</div>
+      </div>
+      <div class="student-email">${escapeHtml(student.email || "Sem e-mail")}</div>
+      <div class="status ${student.user_id ? "linked" : ""}">
+        ${student.user_id ? "● Conta vinculada" : "○ Aguardando criação da conta"}
+      </div>
+      <div class="actions">
+        <button class="secondary" data-edit="${student.id}">Editar</button>
+        <button class="danger" data-delete="${student.id}">Excluir</button>
+      </div>
+    </div>
+  `).join("");
+
+  $("studentList").querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const student = data.find(s => s.id === button.dataset.edit);
+      startEdit(student);
+    });
+  });
+
+  $("studentList").querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () => {
+      const student = data.find(s => s.id === button.dataset.delete);
+      deleteStudent(student);
+    });
+  });
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+}
+
+$("studentForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const full_name = $("studentName").value.trim();
+  const email = $("studentEmail").value.trim().toLowerCase();
+
+  $("saveStudentButton").disabled = true;
+  $("studentMessage").textContent = "Salvando...";
+
+  let result;
+
+  if (editingId) {
+    result = await db.from("students")
+      .update({ full_name, email })
+      .eq("id", editingId);
+  } else {
+    result = await db.from("students")
+      .insert({ full_name, email });
+  }
+
+  $("saveStudentButton").disabled = false;
+
+  if (result.error) {
+    $("studentMessage").textContent =
+      result.error.code === "23505"
+        ? "Já existe um aluno cadastrado com esse e-mail."
+        : result.error.message;
+    return;
+  }
+
+  $("studentMessage").textContent = editingId
+    ? "Aluno atualizado com sucesso!"
+    : "Aluno cadastrado com sucesso!";
+
+  resetStudentForm();
+  await loadStudents();
+});
+
+function startEdit(student) {
+  editingId = student.id;
+  $("studentName").value = student.full_name;
+  $("studentEmail").value = student.email || "";
+  $("formTitle").textContent = "Editar aluno";
+  $("saveStudentButton").textContent = "Salvar alterações";
+  $("cancelEdit").classList.remove("hidden");
+  $("studentMessage").textContent = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetStudentForm() {
+  editingId = null;
+  $("studentForm").reset();
+  $("formTitle").textContent = "Novo aluno";
+  $("saveStudentButton").textContent = "Cadastrar aluno";
+  $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").addEventListener("click", resetStudentForm);
+$("refreshButton").addEventListener("click", loadStudents);
+
+async function deleteStudent(student) {
+  const confirmed = confirm(
+    "Excluir " + student.full_name + "?\n\nA exclusão também apagará os treinos e registros vinculados a esse aluno. Essa ação não pode ser desfeita."
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await db.from("students")
+    .delete()
+    .eq("id", student.id);
+
+  if (error) {
+    alert("Não foi possível excluir: " + error.message);
+    return;
+  }
+
+  if (editingId === student.id) resetStudentForm();
+  $("studentMessage").textContent = "Aluno excluído.";
+  await loadStudents();
+}
+
+checkSession();
+</script>
 </body>
 </html>
