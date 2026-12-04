@@ -106,6 +106,19 @@ label{font-size:12px;color:#bdc7d6}
   #loadingScreen{transition:none}
 }
 
+
+select{width:100%;padding:13px;background:#111823;color:white;border:1px solid var(--border);border-radius:9px;margin:7px 0 16px;font-size:14px;outline:none}
+select:focus{border-color:var(--blue)}
+.plan-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.plan-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-name{font-size:14px;font-weight:700}
+.plan-meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.plan-actions{display:flex;gap:8px;margin-top:12px}
+.plan-actions button{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid input{min-width:0}
+@media(max-width:390px){.nav-inner{gap:3px}.nav-btn{font-size:10px;padding-left:2px;padding-right:2px}.nav-btn span{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -183,6 +196,10 @@ label{font-size:12px;color:#bdc7d6}
         <div><strong style="font-size:14px">Biblioteca de exercícios</strong><p>Organize seus exercícios e vídeos.</p></div>
         <button class="primary" id="goExercises">Acessar →</button>
       </div>
+      <div class="card action-card" style="margin-top:12px">
+        <div><strong style="font-size:14px">Montagem de treinos</strong><p>Crie fichas individuais e organize a semana.</p></div>
+        <button class="primary" id="goWorkouts">Acessar →</button>
+      </div>
       <h3 class="section-title">Alunos recentes</h3>
       <div class="card" id="recentStudents"><div class="empty">Carregando...</div></div>
     </main>
@@ -240,6 +257,64 @@ label{font-size:12px;color:#bdc7d6}
       <input class="search" id="searchExercises" placeholder="Buscar exercício...">
       <div class="card" id="exerciseList"><div class="empty">Carregando exercícios...</div></div>
     </main>
+
+    <main id="workoutsPage" class="hidden">
+      <div class="top-row">
+        <div><h1 class="page-title">Treinos</h1><p class="page-subtitle">Monte e organize a ficha individual de cada aluno.</p></div>
+        <button class="logout" id="logoutWorkouts">Sair ↗</button>
+      </div>
+      <div class="card">
+        <label>Selecionar aluno</label>
+        <select id="workoutStudentSelect"><option value="">Escolha um aluno...</option></select>
+        <p class="message" id="workoutStudentMessage">Selecione um aluno para visualizar ou montar a ficha.</p>
+      </div>
+      <section id="workoutEditor" class="hidden">
+        <h3 class="section-title">Sessões da ficha</h3>
+        <div class="card">
+          <form id="workoutSessionForm">
+            <label>Nome da sessão</label>
+            <input id="workoutSessionName" required maxlength="40" placeholder="Ex.: Treino A - Inferiores">
+            <button class="primary full" type="submit" id="createWorkoutSession">Criar sessão</button>
+          </form>
+          <p class="message" id="workoutSessionMessage"></p>
+        </div>
+        <div id="workoutSessionList" style="margin-top:12px"><div class="empty">Nenhuma sessão cadastrada.</div></div>
+        <section id="selectedWorkoutArea" class="hidden">
+          <h3 class="section-title">Adicionar exercícios</h3>
+          <div class="card">
+            <p class="form-title" id="selectedWorkoutTitle">Sessão selecionada</p>
+            <form id="prescriptionForm">
+              <label>Exercício da biblioteca</label>
+              <select id="prescriptionExercise" required><option value="">Selecione um exercício...</option></select>
+              <div class="form-grid">
+                <div><label>Séries de aquecimento</label><input id="prescriptionWarmup" type="number" min="0" max="20" value="0" required></div>
+                <div><label>Séries válidas</label><input id="prescriptionSets" type="number" min="1" max="30" value="3" required></div>
+                <div><label>Repetições mín.</label><input id="prescriptionRepMin" type="number" min="1" max="100" value="8" required></div>
+                <div><label>Repetições máx.</label><input id="prescriptionRepMax" type="number" min="1" max="100" value="12" required></div>
+              </div>
+              <button class="primary full" type="submit" id="addPrescriptionButton">Adicionar à sessão</button>
+            </form>
+            <p class="message" id="prescriptionMessage"></p>
+          </div>
+          <h3 class="section-title">Exercícios da sessão</h3>
+          <div id="prescriptionList" class="card"><div class="empty">Carregando exercícios...</div></div>
+        </section>
+        <h3 class="section-title">Organização semanal</h3>
+        <div class="card">
+          <p class="form-description">Defina em quais dias cada sessão costuma ser realizada. Isso não limita o dia em que o aluno poderá treinar.</p>
+          <form id="weeklyScheduleForm">
+            <label>Sessão</label><select id="scheduleSessionSelect" required><option value="">Selecione uma sessão...</option></select>
+            <label>Dia preferencial</label>
+            <select id="scheduleWeekday" required>
+              <option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option>
+            </select>
+            <button class="primary full" type="submit">Adicionar à semana</button>
+          </form>
+          <p class="message" id="scheduleMessage"></p>
+          <div id="weeklyScheduleList" style="margin-top:12px"><div class="empty">Nenhum dia organizado ainda.</div></div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <nav class="bottom-nav">
@@ -247,6 +322,7 @@ label{font-size:12px;color:#bdc7d6}
       <button class="nav-btn active" data-page="dashboardPage"><span>⌂</span>Início</button>
       <button class="nav-btn" data-page="studentsPage"><span>♙</span>Alunos</button>
       <button class="nav-btn" data-page="exercisesPage"><span>▤</span>Exercícios</button>
+      <button class="nav-btn" data-page="workoutsPage"><span>▦</span>Treinos</button>
     </div>
   </nav>
 </div>
@@ -262,6 +338,11 @@ let editingStudentId=null;
 let editingExerciseId=null;
 let studentsCache=[];
 let exercisesCache=[];
+let selectedWorkoutStudentId=null;
+let workoutSessionsCache=[];
+let selectedWorkoutSessionId=null;
+let prescriptionsCache=[];
+let weeklyScheduleCache=[];
 
 function escapeHtml(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
@@ -270,7 +351,7 @@ function escapeHtml(value){
 }
 
 function showPage(pageId){
-  ["dashboardPage","studentsPage","exercisesPage"].forEach(id=>{
+  ["dashboardPage","studentsPage","exercisesPage","workoutsPage"].forEach(id=>{
     $(id).classList.toggle("hidden",id!==pageId);
   });
   document.querySelectorAll(".nav-btn").forEach(btn=>{
@@ -279,10 +360,15 @@ function showPage(pageId){
 }
 
 document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>showPage(btn.dataset.page));
+  btn.addEventListener("click",()=>{
+    showPage(btn.dataset.page);
+    if(btn.dataset.page==="workoutsPage")populateWorkoutStudents();
+  });
 });
 $("goStudents").addEventListener("click",()=>showPage("studentsPage"));
 $("goExercises").addEventListener("click",()=>showPage("exercisesPage"));
+$("goWorkouts").addEventListener("click",()=>{showPage("workoutsPage");populateWorkoutStudents();});
+$("logoutWorkouts").addEventListener("click",()=>db.auth.signOut());
 
 $("toggleAuth").addEventListener("click",()=>{
   isSignup=!isSignup;
@@ -345,6 +431,7 @@ async function loadApp(user){
   $("userEmail").textContent=user.email||"Administrador";
   showPage("dashboardPage");
   await Promise.all([loadStudents(),loadExercises()]);
+  populateWorkoutStudents();
 }
 
 async function checkSession(){
@@ -638,6 +725,126 @@ async function deleteExercise(ex){
   if(editingExerciseId===ex.id)resetExerciseForm();
   $("exerciseMessage").textContent="Exercício excluído.";
   await loadExercises();
+}
+
+
+/* MONTAGEM DE TREINOS */
+const weekdayNames={0:"Domingo",1:"Segunda-feira",2:"Terça-feira",3:"Quarta-feira",4:"Quinta-feira",5:"Sexta-feira",6:"Sábado"};
+function populateWorkoutStudents(){
+  const select=$("workoutStudentSelect");
+  const current=select.value;
+  select.innerHTML='<option value="">Escolha um aluno...</option>'+studentsCache.map(st=>`<option value="${st.id}">${escapeHtml(st.full_name)}</option>`).join("");
+  if(current&&studentsCache.some(st=>st.id===current))select.value=current;
+}
+$("workoutStudentSelect").addEventListener("change",async()=>{
+  selectedWorkoutStudentId=$("workoutStudentSelect").value||null;
+  selectedWorkoutSessionId=null;
+  $("workoutEditor").classList.toggle("hidden",!selectedWorkoutStudentId);
+  if(!selectedWorkoutStudentId){$("workoutStudentMessage").textContent="Selecione um aluno para visualizar ou montar a ficha.";return;}
+  const st=studentsCache.find(x=>x.id===selectedWorkoutStudentId);
+  $("workoutStudentMessage").textContent="Ficha individual de "+(st?.full_name||"aluno");
+  await loadWorkoutSessions();
+});
+async function loadWorkoutSessions(){
+  if(!selectedWorkoutStudentId)return;
+  $("workoutSessionList").innerHTML='<div class="empty">Carregando sessões...</div>';
+  const {data,error}=await db.from("workout_sessions").select("id,student_id,name,position,created_at").eq("student_id",selectedWorkoutStudentId).order("position").order("created_at");
+  if(error){$("workoutSessionList").innerHTML='<div class="empty">Erro ao carregar sessões: '+escapeHtml(error.message)+'</div>';return;}
+  workoutSessionsCache=data||[];
+  renderWorkoutSessions();
+  renderSessionSelects();
+  await loadWeeklySchedule();
+  if(selectedWorkoutSessionId&&workoutSessionsCache.some(x=>x.id===selectedWorkoutSessionId))await selectWorkoutSession(selectedWorkoutSessionId);
+  else{$("selectedWorkoutArea").classList.add("hidden");selectedWorkoutSessionId=null;}
+}
+function renderWorkoutSessions(){
+  if(!workoutSessionsCache.length){$("workoutSessionList").innerHTML='<div class="empty">Esta ficha ainda não possui sessões. Crie a primeira acima.</div>';return;}
+  $("workoutSessionList").innerHTML=workoutSessionsCache.map((session,i)=>`<div class="plan-card"><div class="plan-row"><div><div class="plan-name">${escapeHtml(session.name)}</div><div class="plan-meta">Sessão ${i+1}</div></div><button class="secondary" data-select-session="${session.id}">Editar exercícios</button></div><div class="plan-actions"><button class="danger" data-delete-session="${session.id}">Excluir sessão</button></div></div>`).join("");
+  $("workoutSessionList").querySelectorAll("[data-select-session]").forEach(b=>b.addEventListener("click",()=>selectWorkoutSession(b.dataset.selectSession)));
+  $("workoutSessionList").querySelectorAll("[data-delete-session]").forEach(b=>b.addEventListener("click",()=>deleteWorkoutSession(b.dataset.deleteSession)));
+}
+function renderSessionSelects(){
+  const opts='<option value="">Selecione uma sessão...</option>'+workoutSessionsCache.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join("");
+  const schedule=$("scheduleSessionSelect");const old=schedule.value;schedule.innerHTML=opts;if(workoutSessionsCache.some(x=>x.id===old))schedule.value=old;
+}
+$("workoutSessionForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selectedWorkoutStudentId)return;
+  const name=$("workoutSessionName").value.trim();if(!name)return;
+  $("createWorkoutSession").disabled=true;$("workoutSessionMessage").textContent="Criando sessão...";
+  const {data,error}=await db.from("workout_sessions").insert({student_id:selectedWorkoutStudentId,name,position:workoutSessionsCache.length}).select("id").single();
+  $("createWorkoutSession").disabled=false;
+  if(error){$("workoutSessionMessage").textContent=error.code==="23505"?"Já existe uma sessão com esse nome nesta ficha.":error.message;return;}
+  $("workoutSessionForm").reset();$("workoutSessionMessage").textContent="Sessão criada!";
+  await loadWorkoutSessions();if(data?.id)await selectWorkoutSession(data.id);
+});
+async function selectWorkoutSession(id){
+  selectedWorkoutSessionId=id;const session=workoutSessionsCache.find(x=>x.id===id);if(!session)return;
+  $("selectedWorkoutArea").classList.remove("hidden");$("selectedWorkoutTitle").textContent=session.name;
+  const exerciseSelect=$("prescriptionExercise");exerciseSelect.innerHTML='<option value="">Selecione um exercício...</option>'+exercisesCache.map(ex=>`<option value="${ex.id}">${escapeHtml(ex.name)}</option>`).join("");
+  await loadPrescriptions();window.setTimeout(()=>$ ("selectedWorkoutArea").scrollIntoView({behavior:"smooth",block:"start"}),50);
+}
+async function deleteWorkoutSession(id){
+  const session=workoutSessionsCache.find(x=>x.id===id);if(!session||!confirm(`Excluir a sessão "${session.name}" e os exercícios prescritos nela?`))return;
+  const {error}=await db.from("workout_sessions").delete().eq("id",id);
+  if(error){alert("Não foi possível excluir: "+error.message);return;}
+  if(selectedWorkoutSessionId===id)selectedWorkoutSessionId=null;
+  await loadWorkoutSessions();
+}
+async function loadPrescriptions(){
+  if(!selectedWorkoutSessionId)return;
+  $("prescriptionList").innerHTML='<div class="empty">Carregando exercícios...</div>';
+  const {data,error}=await db.from("exercise_prescriptions").select("id,exercise_id,sets,rep_min,rep_max,position,warmup_sets").eq("workout_session_id",selectedWorkoutSessionId).order("position");
+  if(error){$("prescriptionList").innerHTML='<div class="empty">Erro ao carregar: '+escapeHtml(error.message)+'</div>';return;}
+  prescriptionsCache=data||[];renderPrescriptions();
+}
+function renderPrescriptions(){
+  if(!prescriptionsCache.length){$("prescriptionList").innerHTML='<div class="empty">Nenhum exercício nesta sessão ainda.</div>';return;}
+  $("prescriptionList").innerHTML=prescriptionsCache.map((pr,i)=>{const ex=exercisesCache.find(x=>x.id===pr.exercise_id);return `<div class="exercise"><div class="exercise-name">${i+1}. ${escapeHtml(ex?.name||"Exercício não encontrado")}</div><div class="exercise-description">${pr.warmup_sets||0} aquecimento + ${pr.sets} séries válidas · ${pr.rep_min}–${pr.rep_max} repetições</div><div class="exercise-actions"><button class="danger" data-delete-prescription="${pr.id}">Remover</button></div></div>`;}).join("");
+  $("prescriptionList").querySelectorAll("[data-delete-prescription]").forEach(b=>b.addEventListener("click",()=>deletePrescription(b.dataset.deletePrescription)));
+}
+$("prescriptionForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selectedWorkoutStudentId||!selectedWorkoutSessionId)return;
+  const exercise_id=$("prescriptionExercise").value;const warmup_sets=Number($("prescriptionWarmup").value);const sets=Number($("prescriptionSets").value);const rep_min=Number($("prescriptionRepMin").value);const rep_max=Number($("prescriptionRepMax").value);
+  if(!exercise_id){$("prescriptionMessage").textContent="Selecione um exercício.";return;}
+  if(rep_min>rep_max){$("prescriptionMessage").textContent="A repetição mínima não pode ser maior que a máxima.";return;}
+  if(prescriptionsCache.some(x=>x.exercise_id===exercise_id)){if(!confirm("Este exercício já está nesta sessão. Deseja adicioná-lo novamente?"))return;}
+  $("addPrescriptionButton").disabled=true;$("prescriptionMessage").textContent="Adicionando...";
+  const {error}=await db.from("exercise_prescriptions").insert({student_id:selectedWorkoutStudentId,workout_session_id:selectedWorkoutSessionId,exercise_id,warmup_sets,sets,rep_min,rep_max,position:prescriptionsCache.length});
+  $("addPrescriptionButton").disabled=false;
+  if(error){$("prescriptionMessage").textContent="Não foi possível adicionar: "+error.message;return;}
+  $("prescriptionForm").reset();$("prescriptionWarmup").value="0";$("prescriptionSets").value="3";$("prescriptionRepMin").value="8";$("prescriptionRepMax").value="12";
+  $("prescriptionMessage").textContent="Exercício adicionado!";await loadPrescriptions();
+});
+async function deletePrescription(id){
+  if(!confirm("Remover este exercício da sessão?"))return;
+  const {error}=await db.from("exercise_prescriptions").delete().eq("id",id);
+  if(error){alert("Não foi possível remover: "+error.message);return;}
+  await loadPrescriptions();
+}
+async function loadWeeklySchedule(){
+  if(!selectedWorkoutStudentId)return;
+  const {data,error}=await db.from("weekly_schedule").select("id,workout_session_id,weekday,position").eq("student_id",selectedWorkoutStudentId).order("weekday").order("position");
+  if(error){$("weeklyScheduleList").innerHTML='<div class="empty">Erro ao carregar semana: '+escapeHtml(error.message)+'</div>';return;}
+  weeklyScheduleCache=data||[];renderWeeklySchedule();
+}
+function renderWeeklySchedule(){
+  if(!weeklyScheduleCache.length){$("weeklyScheduleList").innerHTML='<div class="empty">Nenhum dia organizado ainda.</div>';return;}
+  $("weeklyScheduleList").innerHTML=weeklyScheduleCache.map(item=>{const session=workoutSessionsCache.find(x=>x.id===item.workout_session_id);return `<div class="plan-row" style="padding:10px 0;border-bottom:1px solid var(--border)"><div><div class="plan-name">${weekdayNames[item.weekday]}</div><div class="plan-meta">${escapeHtml(session?.name||"Sessão indisponível")}</div></div><button class="danger" data-remove-schedule="${item.id}">Remover</button></div>`;}).join("");
+  $("weeklyScheduleList").querySelectorAll("[data-remove-schedule]").forEach(b=>b.addEventListener("click",()=>removeSchedule(b.dataset.removeSchedule)));
+}
+$("weeklyScheduleForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selectedWorkoutStudentId)return;
+  const workout_session_id=$("scheduleSessionSelect").value;const weekday=Number($("scheduleWeekday").value);
+  if(!workout_session_id){$("scheduleMessage").textContent="Crie e selecione uma sessão primeiro.";return;}
+  $("scheduleMessage").textContent="Salvando...";
+  const {error}=await db.from("weekly_schedule").insert({student_id:selectedWorkoutStudentId,workout_session_id,weekday,position:0});
+  if(error){$("scheduleMessage").textContent=error.code==="23505"?"Essa sessão já está cadastrada nesse dia.":error.message;return;}
+  $("scheduleMessage").textContent="Dia adicionado à organização semanal.";await loadWeeklySchedule();
+});
+async function removeSchedule(id){
+  const {error}=await db.from("weekly_schedule").delete().eq("id",id);
+  if(error){alert("Não foi possível remover: "+error.message);return;}
+  await loadWeeklySchedule();
 }
 
 function hideLoadingScreen(){
