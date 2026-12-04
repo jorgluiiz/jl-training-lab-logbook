@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17191d">
+  <title>JL Training Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #17191d;
+      color: #f5f5f5;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .logo h1 {
+      font-size: 36px;
+      letter-spacing: 5px;
+      margin: 0;
+    }
+
+    .logo p {
+      color: #92959d;
+      font-size: 10px;
+      letter-spacing: 3px;
+    }
+
+    h2 {
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #92959d;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 9px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      background: #25282e;
+      border: 1px solid #3b3e45;
+      border-radius: 8px;
+      color: white;
+      font-size: 15px;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #b4b4b4;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #eeeeee;
+      color: #17191d;
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="login">
+    <header class="logo">
+      <h1>JL</h1>
+      <p>TRAINING LAB</p>
+    </header>
+
+    <h2>Bem-vindo</h2>
+    <p class="subtitle">
+      Entre na sua conta para acessar seus treinamentos.
+    </p>
+
+    <form>
+      <label for="email">E-mail</label>
+      <input id="email" type="email"
+        placeholder="seu@email.com">
+
+      <label for="password">Senha</label>
+      <input id="password" type="password"
+        placeholder="Sua senha">
+
+      <button type="button">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>
