@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -8,141 +9,59 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#10141c;
-  --panel:#191f2a;
-  --panel2:#202938;
-  --blue:#3988ff;
-  --blue2:#2169d8;
-  --white:#f3f6fb;
-  --muted:#929db0;
-  --border:#2a3546;
-  --green:#50cf99;
-  --yellow:#e7bd65;
-  --red:#e56d78;
+  --bg:#10141c;--panel:#191f2a;--panel2:#202938;
+  --blue:#3988ff;--blue2:#2169d8;--white:#f3f6fb;
+  --muted:#929db0;--border:#2a3546;
+  --green:#50cf99;--yellow:#e7bd65;--red:#e56d78;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--white);
-  font-family:Arial,sans-serif;
-  padding:0 0 95px;
-}
-button,input{font:inherit}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif;padding:0 0 95px}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 .app{max-width:650px;margin:auto;padding:0 18px}
-header{
-  padding:24px 0 20px;
-  display:flex;align-items:center;justify-content:space-between;
-}
+header{padding:24px 0 20px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:11px}
-.brand-mark{
-  width:42px;height:42px;border-radius:12px;
-  background:linear-gradient(145deg,#4b9aff,#1760cb);
-  display:grid;place-items:center;
-  font-size:19px;font-weight:900;letter-spacing:-2px;
-}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#4b9aff,#1760cb);display:grid;place-items:center;font-size:19px;font-weight:900;letter-spacing:-2px}
 .brand-name{font-weight:800;letter-spacing:1.5px;font-size:15px}
 .brand-sub{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:4px}
-.header-user{
-  color:var(--muted);font-size:12px;
-  max-width:135px;overflow:hidden;text-overflow:ellipsis;
-}
+.header-user{color:var(--muted);font-size:12px;max-width:135px;overflow:hidden;text-overflow:ellipsis}
 .page-title{font-size:25px;font-weight:800;margin:12px 0 6px}
 .page-subtitle{font-size:13px;color:var(--muted);margin:0 0 22px}
-.section-title{
-  font-size:15px;font-weight:700;
-  margin:26px 0 13px;
-}
-.card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:15px;padding:18px;
-}
-.stats{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.stat-card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;padding:17px;
-  min-height:112px;
-}
-.stat-icon{
-  color:var(--blue);font-size:18px;
-  margin-bottom:13px;
-}
+.section-title{font-size:15px;font-weight:700;margin:26px 0 13px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;min-height:112px}
+.stat-icon{color:var(--blue);font-size:18px;margin-bottom:13px}
 .stat-number{font-size:27px;font-weight:800}
 .stat-label{font-size:12px;color:var(--muted);margin-top:5px}
-.primary{
-  background:var(--blue);color:white;border:0;
-  border-radius:9px;padding:13px 17px;
-  font-size:13px;font-weight:700;
-}
+.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:13px 17px;font-size:13px;font-weight:700}
 .primary:active{background:var(--blue2)}
-.secondary{
-  background:var(--panel2);color:var(--white);
-  border:1px solid var(--border);
-  border-radius:9px;padding:11px 14px;
-  font-size:12px;font-weight:700;
-}
-.danger{
-  background:#40252c;color:#ff9ca5;
-  border:1px solid #66343e;
-  border-radius:9px;padding:10px;
-  font-size:12px;font-weight:700;
-}
+.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--border);border-radius:9px;padding:11px 14px;font-size:12px;font-weight:700}
+.danger{background:#40252c;color:#ff9ca5;border:1px solid #66343e;border-radius:9px;padding:10px;font-size:12px;font-weight:700}
 .full{width:100%}
-.action-card{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;
-}
+.action-card{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .action-card p{font-size:12px;color:var(--muted);margin:5px 0 0}
-input{
-  width:100%;padding:14px;
-  background:#111823;color:white;
-  border:1px solid var(--border);
-  border-radius:9px;outline:none;
-  margin:7px 0 16px;
-  font-size:14px;
-}
-input:focus{border-color:var(--blue)}
+input,textarea{width:100%;padding:14px;background:#111823;color:white;border:1px solid var(--border);border-radius:9px;outline:none;margin:7px 0 16px;font-size:14px}
+textarea{resize:vertical;min-height:85px;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--blue)}
 label{font-size:12px;color:#bdc7d6}
 .form-title{font-size:17px;font-weight:700;margin:0 0 7px}
 .form-description{font-size:12px;color:var(--muted);margin:0 0 20px}
 .message{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
-.student{
-  padding:15px 0;border-bottom:1px solid var(--border);
-}
-.student:last-child{border-bottom:0}
-.student-top{display:flex;justify-content:space-between;gap:10px}
-.student-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
-.student-email{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
-.status{
-  display:inline-block;font-size:10px;
-  padding:5px 8px;border-radius:20px;
-  background:#3c3424;color:var(--yellow);
-  margin-top:10px;
-}
+.student,.exercise{padding:15px 0;border-bottom:1px solid var(--border)}
+.student:last-child,.exercise:last-child{border-bottom:0}
+.student-name,.exercise-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.student-email,.exercise-description{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere;line-height:1.5}
+.status{display:inline-block;font-size:10px;padding:5px 8px;border-radius:20px;background:#3c3424;color:var(--yellow);margin-top:10px}
 .status.linked{background:#1d382f;color:var(--green)}
-.student-actions{display:flex;gap:8px;margin-top:12px}
-.student-actions button{flex:1}
+.student-actions,.exercise-actions{display:flex;gap:8px;margin-top:12px}
+.student-actions button,.exercise-actions button{flex:1}
 .search{margin:0 0 12px}
-.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
-.bottom-nav{
-  position:fixed;bottom:0;left:0;right:0;
-  background:#151b25;
-  border-top:1px solid var(--border);
-  display:flex;justify-content:center;
-  padding:10px 15px calc(10px + env(safe-area-inset-bottom));
-  z-index:10;
-}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px;line-height:1.5}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#151b25;border-top:1px solid var(--border);display:flex;justify-content:center;padding:10px 15px calc(10px + env(safe-area-inset-bottom));z-index:10}
 .nav-inner{width:100%;max-width:450px;display:flex;gap:10px}
-.nav-btn{
-  flex:1;border:0;background:transparent;
-  color:var(--muted);padding:8px 5px;
-  border-radius:10px;font-size:11px;
-}
+.nav-btn{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 5px;border-radius:10px;font-size:11px}
 .nav-btn span{display:block;font-size:19px;margin-bottom:5px}
 .nav-btn.active{color:var(--blue);background:#1c2b42}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -157,9 +76,9 @@ label{font-size:12px;color:#bdc7d6}
 .auth-toggle{text-align:center;color:#a9caff;font-size:12px;margin-top:18px;cursor:pointer}
 #authMessage{font-size:12px;color:var(--yellow);line-height:1.5}
 .logout{font-size:11px;color:var(--muted);background:none;border:0}
-@media(min-width:600px){
-  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
+.video-link{display:inline-block;color:#78adff;font-size:12px;text-decoration:none;margin-top:10px}
+.video-link:hover{text-decoration:underline}
+@media(min-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -182,7 +101,7 @@ label{font-size:12px;color:#bdc7d6}
       <input id="email" type="email" required placeholder="seu@email.com">
       <label>Senha</label>
       <input id="password" type="password" required minlength="6" placeholder="Sua senha">
-      <button class="primary full" id="authButton">Entrar</button>
+      <button class="primary full" id="authButton" type="submit">Entrar</button>
     </form>
     <div class="auth-toggle" id="toggleAuth">Não tem uma conta? Criar conta</div>
     <p id="authMessage"></p>
@@ -205,7 +124,6 @@ label{font-size:12px;color:#bdc7d6}
     <main id="dashboardPage">
       <h1 class="page-title">Visão geral</h1>
       <p class="page-subtitle">Acompanhe sua consultoria.</p>
-
       <div class="stats">
         <div class="stat-card">
           <div class="stat-icon">◉</div>
@@ -223,94 +141,97 @@ label{font-size:12px;color:#bdc7d6}
           <div class="stat-label">Aguardando acesso</div>
         </div>
       </div>
-
       <h3 class="section-title">Gerenciamento</h3>
       <div class="card action-card">
-        <div>
-          <strong style="font-size:14px">Seus alunos</strong>
-          <p>Cadastre e gerencie seus alunos.</p>
-        </div>
+        <div><strong style="font-size:14px">Seus alunos</strong><p>Cadastre e gerencie seus alunos.</p></div>
         <button class="primary" id="goStudents">Acessar →</button>
       </div>
-
-      <h3 class="section-title">Alunos recentes</h3>
-      <div class="card" id="recentStudents">
-        <div class="empty">Carregando...</div>
+      <div class="card action-card" style="margin-top:12px">
+        <div><strong style="font-size:14px">Biblioteca de exercícios</strong><p>Organize seus exercícios e vídeos.</p></div>
+        <button class="primary" id="goExercises">Acessar →</button>
       </div>
+      <h3 class="section-title">Alunos recentes</h3>
+      <div class="card" id="recentStudents"><div class="empty">Carregando...</div></div>
     </main>
 
     <main id="studentsPage" class="hidden">
       <div class="top-row">
-        <div>
-          <h1 class="page-title">Alunos</h1>
-          <p class="page-subtitle">Gerencie seus alunos.</p>
-        </div>
+        <div><h1 class="page-title">Alunos</h1><p class="page-subtitle">Gerencie seus alunos.</p></div>
         <button class="logout" id="logoutButton">Sair ↗</button>
       </div>
-
       <div class="card" style="margin-bottom:16px">
-        <h2 class="form-title" id="formTitle">Novo aluno</h2>
+        <h2 class="form-title" id="studentFormTitle">Novo aluno</h2>
         <p class="form-description">Cadastre o aluno antes de ele criar sua conta.</p>
         <form id="studentForm">
           <label>Nome completo</label>
           <input id="studentName" required placeholder="Nome do aluno">
           <label>E-mail</label>
           <input id="studentEmail" type="email" required placeholder="aluno@email.com">
-          <button class="primary full" id="saveStudentButton">Cadastrar aluno</button>
-          <button class="secondary full hidden" id="cancelEdit" type="button" style="margin-top:9px">Cancelar edição</button>
+          <button class="primary full" id="saveStudentButton" type="submit">Cadastrar aluno</button>
+          <button class="secondary full hidden" id="cancelStudentEdit" type="button" style="margin-top:9px">Cancelar edição</button>
         </form>
         <p class="message" id="studentMessage"></p>
       </div>
-
       <div class="top-row" style="margin:24px 0 10px">
         <h3 class="section-title" style="margin:0">Lista de alunos</h3>
-        <button class="secondary" id="refreshButton">↻ Atualizar</button>
+        <button class="secondary" id="refreshStudents">↻ Atualizar</button>
       </div>
       <input class="search" id="searchStudents" placeholder="Buscar por nome ou e-mail...">
-      <div class="card" id="studentList">
-        <div class="empty">Carregando alunos...</div>
-      </div>
+      <div class="card" id="studentList"><div class="empty">Carregando alunos...</div></div>
     </main>
 
     <main id="exercisesPage" class="hidden">
-      <h1 class="page-title">Exercícios</h1>
-      <p class="page-subtitle">Biblioteca de exercícios.</p>
-      <div class="card">
-        <div class="empty">
-          <div style="font-size:28px;color:var(--blue);margin-bottom:12px">▤</div>
-          Esta área será desenvolvida na próxima etapa.
-        </div>
+      <div class="top-row">
+        <div><h1 class="page-title">Exercícios</h1><p class="page-subtitle">Sua biblioteca de exercícios.</p></div>
+        <button class="logout" id="logoutExercises">Sair ↗</button>
       </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2 class="form-title" id="exerciseFormTitle">Novo exercício</h2>
+        <p class="form-description">Cadastre os exercícios que serão utilizados nos treinos.</p>
+        <form id="exerciseForm">
+          <label>Nome do exercício</label>
+          <input id="exerciseName" required placeholder="Ex.: Supino reto com barra">
+          <label>Descrição (opcional)</label>
+          <textarea id="exerciseDescription" placeholder="Observações ou orientações sobre o exercício..."></textarea>
+          <label>Link do vídeo no YouTube (opcional)</label>
+          <input id="exerciseVideo" type="url" placeholder="https://www.youtube.com/watch?v=...">
+          <button class="primary full" id="saveExerciseButton" type="submit">Cadastrar exercício</button>
+          <button class="secondary full hidden" id="cancelExerciseEdit" type="button" style="margin-top:9px">Cancelar edição</button>
+        </form>
+        <p class="message" id="exerciseMessage"></p>
+      </div>
+      <div class="top-row" style="margin:24px 0 10px">
+        <h3 class="section-title" style="margin:0">Biblioteca</h3>
+        <button class="secondary" id="refreshExercises">↻ Atualizar</button>
+      </div>
+      <input class="search" id="searchExercises" placeholder="Buscar exercício...">
+      <div class="card" id="exerciseList"><div class="empty">Carregando exercícios...</div></div>
     </main>
   </div>
 
   <nav class="bottom-nav">
     <div class="nav-inner">
-      <button class="nav-btn active" data-page="dashboardPage">
-        <span>⌂</span>Início
-      </button>
-      <button class="nav-btn" data-page="studentsPage">
-        <span>♙</span>Alunos
-      </button>
-      <button class="nav-btn" data-page="exercisesPage">
-        <span>▤</span>Exercícios
-      </button>
+      <button class="nav-btn active" data-page="dashboardPage"><span>⌂</span>Início</button>
+      <button class="nav-btn" data-page="studentsPage"><span>♙</span>Alunos</button>
+      <button class="nav-btn" data-page="exercisesPage"><span>▤</span>Exercícios</button>
     </div>
   </nav>
 </div>
 
 <script>
-const SUPABASE_URL = "https://blkimyefzjlsqijdulpk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_q4O0sPDZGQWBQmUaXuT-Lg_jzp9uE60";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://blkimyefzjlsqijdulpk.supabase.co";
+const SUPABASE_KEY="sb_publishable_q4O0sPDZGQWBQmUaXuT-Lg_jzp9uE60";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-let isSignup = false;
-let editingId = null;
-let studentsCache = [];
+let isSignup=false;
+let editingStudentId=null;
+let editingExerciseId=null;
+let studentsCache=[];
+let exercisesCache=[];
 
 function escapeHtml(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
+  return String(value??"").replace(/[&<>"']/g,c=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
@@ -328,6 +249,7 @@ document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
 $("goStudents").addEventListener("click",()=>showPage("studentsPage"));
+$("goExercises").addEventListener("click",()=>showPage("exercisesPage"));
 
 $("toggleAuth").addEventListener("click",()=>{
   isSignup=!isSignup;
@@ -360,10 +282,7 @@ $("authForm").addEventListener("submit",async e=>{
   }
 
   $("authButton").disabled=false;
-  if(result.error){
-    $("authMessage").textContent=result.error.message;
-    return;
-  }
+  if(result.error){$("authMessage").textContent=result.error.message;return;}
   if(isSignup&&!result.data.session){
     $("authMessage").textContent="Cadastro iniciado! Confira seu e-mail para confirmar a conta.";
     return;
@@ -383,10 +302,7 @@ async function loadApp(user){
   }
 
   if(profile.role!=="admin"){
-    $("authScreen").classList.add("hidden");
-    $("appScreen").classList.add("hidden");
-    $("studentScreenMessage");
-    alert("Área do aluno ainda em desenvolvimento.");
+    alert("A área do aluno ainda está em desenvolvimento.");
     await db.auth.signOut();
     return;
   }
@@ -395,7 +311,7 @@ async function loadApp(user){
   $("appScreen").classList.remove("hidden");
   $("userEmail").textContent=user.email||"Administrador";
   showPage("dashboardPage");
-  await loadStudents();
+  await Promise.all([loadStudents(),loadExercises()]);
 }
 
 async function checkSession(){
@@ -403,7 +319,7 @@ async function checkSession(){
   if(data.session)await loadApp(data.session.user);
 }
 
-db.auth.onAuthStateChange((event)=>{
+db.auth.onAuthStateChange(event=>{
   if(event==="SIGNED_OUT"){
     $("appScreen").classList.add("hidden");
     $("authScreen").classList.remove("hidden");
@@ -411,6 +327,9 @@ db.auth.onAuthStateChange((event)=>{
 });
 
 $("logoutButton").addEventListener("click",()=>db.auth.signOut());
+$("logoutExercises").addEventListener("click",()=>db.auth.signOut());
+
+/* ALUNOS */
 
 async function loadStudents(){
   $("studentList").innerHTML='<div class="empty">Carregando alunos...</div>';
@@ -430,7 +349,6 @@ async function loadStudents(){
   $("totalStudents").textContent=total;
   $("linkedStudents").textContent=linked;
   $("pendingStudents").textContent=total-linked;
-
   renderStudents();
   renderRecentStudents();
 }
@@ -449,33 +367,27 @@ function renderStudents(){
 
   $("studentList").innerHTML=filtered.map(s=>`
     <div class="student">
-      <div class="student-top">
-        <div>
-          <div class="student-name">${escapeHtml(s.full_name)}</div>
-          <div class="student-email">${escapeHtml(s.email||"Sem e-mail")}</div>
-        </div>
-      </div>
+      <div class="student-name">${escapeHtml(s.full_name)}</div>
+      <div class="student-email">${escapeHtml(s.email||"Sem e-mail")}</div>
       <span class="status ${s.user_id?"linked":""}">
         ${s.user_id?"● Conta vinculada":"○ Aguardando acesso"}
       </span>
       <div class="student-actions">
-        <button class="secondary" data-edit="${s.id}">Editar</button>
-        <button class="danger" data-delete="${s.id}">Excluir</button>
+        <button class="secondary" data-edit-student="${s.id}">Editar</button>
+        <button class="danger" data-delete-student="${s.id}">Excluir</button>
       </div>
     </div>
   `).join("");
 
-  $("studentList").querySelectorAll("[data-edit]").forEach(btn=>{
+  $("studentList").querySelectorAll("[data-edit-student]").forEach(btn=>{
     btn.addEventListener("click",()=>{
-      const student=studentsCache.find(s=>s.id===btn.dataset.edit);
-      startEdit(student);
+      startStudentEdit(studentsCache.find(s=>s.id===btn.dataset.editStudent));
     });
   });
 
-  $("studentList").querySelectorAll("[data-delete]").forEach(btn=>{
+  $("studentList").querySelectorAll("[data-delete-student]").forEach(btn=>{
     btn.addEventListener("click",()=>{
-      const student=studentsCache.find(s=>s.id===btn.dataset.delete);
-      deleteStudent(student);
+      deleteStudent(studentsCache.find(s=>s.id===btn.dataset.deleteStudent));
     });
   });
 }
@@ -490,15 +402,13 @@ function renderRecentStudents(){
     <div class="student">
       <div class="student-name">${escapeHtml(s.full_name)}</div>
       <div class="student-email">${escapeHtml(s.email||"Sem e-mail")}</div>
-      <span class="status ${s.user_id?"linked":""}">
-        ${s.user_id?"● Vinculado":"○ Pendente"}
-      </span>
+      <span class="status ${s.user_id?"linked":""}">${s.user_id?"● Vinculado":"○ Pendente"}</span>
     </div>
   `).join("");
 }
 
 $("searchStudents").addEventListener("input",renderStudents);
-$("refreshButton").addEventListener("click",loadStudents);
+$("refreshStudents").addEventListener("click",loadStudents);
 
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -508,14 +418,13 @@ $("studentForm").addEventListener("submit",async e=>{
   $("studentMessage").textContent="Salvando...";
 
   let result;
-  if(editingId){
-    result=await db.from("students").update({full_name,email}).eq("id",editingId);
+  if(editingStudentId){
+    result=await db.from("students").update({full_name,email}).eq("id",editingStudentId);
   }else{
     result=await db.from("students").insert({full_name,email});
   }
 
   $("saveStudentButton").disabled=false;
-
   if(result.error){
     $("studentMessage").textContent=result.error.code==="23505"
       ?"Já existe um aluno cadastrado com esse e-mail."
@@ -523,49 +432,31 @@ $("studentForm").addEventListener("submit",async e=>{
     return;
   }
 
-  $("studentMessage").textContent=editingId?"Aluno atualizado!":"Aluno cadastrado!";
+  $("studentMessage").textContent=editingStudentId?"Aluno atualizado!":"Aluno cadastrado!";
   resetStudentForm();
   await loadStudents();
 });
 
-function startEdit(student){
-  editingId=student.id;
+function startStudentEdit(student){
+  editingStudentId=student.id;
   $("studentName").value=student.full_name;
   $("studentEmail").value=student.email||"";
-  $("formTitle").textContent="Editar aluno";
+  $("studentFormTitle").textContent="Editar aluno";
   $("saveStudentButton").textContent="Salvar alterações";
-  $("cancelEdit").classList.remove("hidden");
+  $("cancelStudentEdit").classList.remove("hidden");
   $("studentMessage").textContent="";
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function resetStudentForm(){
-  editingId=null;
+  editingStudentId=null;
   $("studentForm").reset();
-  $("formTitle").textContent="Novo aluno";
+  $("studentFormTitle").textContent="Novo aluno";
   $("saveStudentButton").textContent="Cadastrar aluno";
-  $("cancelEdit").classList.add("hidden");
+  $("cancelStudentEdit").classList.add("hidden");
 }
 
-$("cancelEdit").addEventListener("click",resetStudentForm);
+$("cancelStudentEdit").addEventListener("click",resetStudentForm);
 
 async function deleteStudent(student){
-  const ok=confirm(
-    "Excluir "+student.full_name+"?\n\nOs treinos e registros vinculados também poderão ser apagados. Essa ação não pode ser desfeita."
-  );
-  if(!ok)return;
-
-  const {error}=await db.from("students").delete().eq("id",student.id);
-  if(error){
-    alert("Erro ao excluir: "+error.message);
-    return;
-  }
-  if(editingId===student.id)resetStudentForm();
-  $("studentMessage").textContent="Aluno excluído.";
-  await loadStudents();
-}
-
-checkSession();
-</script>
-</body>
-</html>
+  const ok=confirm("Excluir "+student.full_name+"? Os treinos e registros vinculados também poderão ser apagados. Essa ação não pode ser 
