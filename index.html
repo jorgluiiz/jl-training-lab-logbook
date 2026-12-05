@@ -263,6 +263,78 @@ select:focus{border-color:var(--blue)}
         <div><h1 class="page-title">Treinos</h1><p class="page-subtitle">Monte e organize a ficha individual de cada aluno.</p></div>
         <button class="logout" id="logoutWorkouts">Sair ↗</button>
       </div>
+      <div class="top-row" style="margin:8px 0 18px">
+        <button class="secondary full" id="showTemplatesTab" type="button">Fichas modelo</button>
+        <button class="secondary full" id="showStudentsTab" type="button">Fichas dos alunos</button>
+      </div>
+      <section id="templatesPanel">
+        <div class="card" style="margin-bottom:14px">
+          <h2 class="form-title">Nova ficha modelo</h2>
+          <p class="form-description">Crie estruturas reutilizáveis para diferentes frequências de treino.</p>
+          <form id="templateForm">
+            <label>Nome do modelo</label>
+            <input id="templateName" required maxlength="60" placeholder="Ex.: Divisão 4x na semana">
+            <label>Descrição (opcional)</label>
+            <textarea id="templateDescription" placeholder="Ex.: Superior / inferior"></textarea>
+            <button class="primary full" id="createTemplateButton" type="submit">Criar ficha modelo</button>
+          </form>
+          <p class="message" id="templateMessage"></p>
+        </div>
+        <h3 class="section-title">Biblioteca de fichas modelo</h3>
+        <div id="templateList" class="card"><div class="empty">Carregando modelos...</div></div>
+        <section id="templateEditor" class="hidden">
+          <h3 class="section-title" id="templateEditorTitle">Editar modelo</h3>
+          <div class="card">
+            <form id="templateSessionForm">
+              <label>Nome da sessão</label>
+              <input id="templateSessionName" required maxlength="40" placeholder="Ex.: Treino A - Superiores">
+              <button class="primary full" type="submit" id="createTemplateSessionButton">Criar sessão</button>
+            </form>
+            <p class="message" id="templateSessionMessage"></p>
+          </div>
+          <div id="templateSessionList" style="margin-top:12px"></div>
+          <section id="templateSelectedArea" class="hidden">
+            <h3 class="section-title">Adicionar exercícios ao modelo</h3>
+            <div class="card">
+              <p class="form-title" id="templateSelectedTitle">Sessão selecionada</p>
+              <form id="templateExerciseForm">
+                <label>Exercício da biblioteca</label>
+                <select id="templateExerciseSelect" required><option value="">Selecione um exercício...</option></select>
+                <div class="form-grid">
+                  <div><label>Séries de aquecimento</label><input id="templateWarmup" type="number" min="0" max="20" value="0" required></div>
+                  <div><label>Séries válidas</label><input id="templateSets" type="number" min="1" max="30" value="3" required></div>
+                  <div><label>Repetições mín.</label><input id="templateRepMin" type="number" min="1" max="100" value="8" required></div>
+                  <div><label>Repetições máx.</label><input id="templateRepMax" type="number" min="1" max="100" value="12" required></div>
+                </div>
+                <button class="primary full" id="addTemplateExerciseButton" type="submit">Adicionar ao modelo</button>
+              </form>
+              <p class="message" id="templateExerciseMessage"></p>
+            </div>
+            <h3 class="section-title">Exercícios da sessão</h3>
+            <div id="templateExerciseList" class="card"></div>
+          </section>
+          <h3 class="section-title">Organização semanal do modelo</h3>
+          <div class="card">
+            <form id="templateScheduleForm">
+              <label>Sessão</label><select id="templateScheduleSession" required><option value="">Selecione uma sessão...</option></select>
+              <label>Dia preferencial</label>
+              <select id="templateScheduleWeekday" required>
+                <option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option>
+              </select>
+              <button class="primary full" type="submit">Adicionar à semana</button>
+            </form>
+            <p class="message" id="templateScheduleMessage"></p>
+            <div id="templateScheduleList" style="margin-top:12px"></div>
+          </div>
+          <h3 class="section-title">Aplicar modelo a um aluno</h3>
+          <div class="card">
+            <label>Aluno</label><select id="applyTemplateStudent"><option value="">Selecione um aluno...</option></select>
+            <button class="primary full" id="applyTemplateButton" type="button">Copiar modelo para o aluno</button>
+            <p class="message" id="applyTemplateMessage">Será criada uma cópia independente. O modelo original não será alterado.</p>
+          </div>
+        </section>
+      </section>
+      <section id="studentWorkoutsPanel" class="hidden">
       <div class="card">
         <label>Selecionar aluno</label>
         <select id="workoutStudentSelect"><option value="">Escolha um aluno...</option></select>
@@ -314,6 +386,7 @@ select:focus{border-color:var(--blue)}
           <div id="weeklyScheduleList" style="margin-top:12px"><div class="empty">Nenhum dia organizado ainda.</div></div>
         </div>
       </section>
+      </section>
     </main>
   </div>
 
@@ -343,6 +416,12 @@ let workoutSessionsCache=[];
 let selectedWorkoutSessionId=null;
 let prescriptionsCache=[];
 let weeklyScheduleCache=[];
+let templatesCache=[];
+let selectedTemplateId=null;
+let templateSessionsCache=[];
+let selectedTemplateSessionId=null;
+let templateExercisesCache=[];
+let templateScheduleCache=[];
 
 function escapeHtml(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
@@ -432,6 +511,7 @@ async function loadApp(user){
   showPage("dashboardPage");
   await Promise.all([loadStudents(),loadExercises()]);
   populateWorkoutStudents();
+  setWorkoutTab("templates");
 }
 
 async function checkSession(){
@@ -846,6 +926,230 @@ async function removeSchedule(id){
   if(error){alert("Não foi possível remover: "+error.message);return;}
   await loadWeeklySchedule();
 }
+
+
+/* FICHAS MODELO */
+function setWorkoutTab(tab){
+  const models=tab==="templates";
+  $("templatesPanel").classList.toggle("hidden",!models);
+  $("studentWorkoutsPanel").classList.toggle("hidden",models);
+  $("showTemplatesTab").classList.toggle("primary",models);
+  $("showTemplatesTab").classList.toggle("secondary",!models);
+  $("showStudentsTab").classList.toggle("primary",!models);
+  $("showStudentsTab").classList.toggle("secondary",models);
+  if(models)loadTemplates();
+  else populateWorkoutStudents();
+}
+$("showTemplatesTab").addEventListener("click",()=>setWorkoutTab("templates"));
+$("showStudentsTab").addEventListener("click",()=>setWorkoutTab("students"));
+
+async function loadTemplates(){
+  $("templateList").innerHTML='<div class="empty">Carregando modelos...</div>';
+  const {data,error}=await db.from("workout_templates")
+    .select("id,name,description,created_at").order("created_at",{ascending:false});
+  if(error){$("templateList").innerHTML='<div class="empty">Erro ao carregar modelos: '+escapeHtml(error.message)+'</div>';return;}
+  templatesCache=data||[];
+  renderTemplates();
+}
+function renderTemplates(){
+  if(!templatesCache.length){
+    $("templateList").innerHTML='<div class="empty">Nenhuma ficha modelo criada ainda.<br>Crie seu primeiro modelo acima.</div>';
+    return;
+  }
+  $("templateList").innerHTML=templatesCache.map(t=>`
+    <div class="plan-card">
+      <div class="plan-row"><div><div class="plan-name">${escapeHtml(t.name)}</div><div class="plan-meta">${escapeHtml(t.description||"Ficha modelo reutilizável")}</div></div></div>
+      <div class="plan-actions">
+        <button class="secondary" data-edit-template="${t.id}">Abrir modelo</button>
+        <button class="danger" data-delete-template="${t.id}">Excluir</button>
+      </div>
+    </div>`).join("");
+  $("templateList").querySelectorAll("[data-edit-template]").forEach(b=>b.addEventListener("click",()=>openTemplate(b.dataset.editTemplate)));
+  $("templateList").querySelectorAll("[data-delete-template]").forEach(b=>b.addEventListener("click",()=>deleteTemplate(b.dataset.deleteTemplate)));
+}
+$("templateForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("templateName").value.trim();
+  const description=$("templateDescription").value.trim()||null;
+  $("createTemplateButton").disabled=true;
+  $("templateMessage").textContent="Criando modelo...";
+  const {data,error}=await db.from("workout_templates").insert({name,description}).select("id").single();
+  $("createTemplateButton").disabled=false;
+  if(error){$("templateMessage").textContent="Não foi possível criar: "+error.message;return;}
+  $("templateForm").reset();
+  $("templateMessage").textContent="Modelo criado!";
+  await loadTemplates();
+  if(data?.id)openTemplate(data.id);
+});
+async function openTemplate(id){
+  selectedTemplateId=id;selectedTemplateSessionId=null;
+  const t=templatesCache.find(x=>x.id===id);
+  $("templateEditor").classList.remove("hidden");
+  $("templateEditorTitle").textContent="Editando: "+(t?.name||"Ficha modelo");
+  const studentSelect=$("applyTemplateStudent");
+  studentSelect.innerHTML='<option value="">Selecione um aluno...</option>'+studentsCache.map(st=>`<option value="${st.id}">${escapeHtml(st.full_name)}</option>`).join("");
+  $("templateExerciseSelect").innerHTML='<option value="">Selecione um exercício...</option>'+exercisesCache.map(ex=>`<option value="${ex.id}">${escapeHtml(ex.name)}</option>`).join("");
+  await loadTemplateSessions();
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+async function deleteTemplate(id){
+  const t=templatesCache.find(x=>x.id===id);
+  if(!t||!confirm(`Excluir o modelo "${t.name}"?`))return;
+  const {error}=await db.from("workout_templates").delete().eq("id",id);
+  if(error){alert("Não foi possível excluir: "+error.message);return;}
+  if(selectedTemplateId===id){selectedTemplateId=null;$("templateEditor").classList.add("hidden");}
+  await loadTemplates();
+}
+async function loadTemplateSessions(){
+  if(!selectedTemplateId)return;
+  $("templateSessionList").innerHTML='<div class="empty">Carregando sessões...</div>';
+  const {data,error}=await db.from("template_sessions").select("id,template_id,name,position").eq("template_id",selectedTemplateId).order("position");
+  if(error){$("templateSessionList").innerHTML='<div class="empty">Erro: '+escapeHtml(error.message)+'</div>';return;}
+  templateSessionsCache=data||[];
+  renderTemplateSessions();
+  renderTemplateSessionSelect();
+  await loadTemplateSchedule();
+  if(selectedTemplateSessionId&&templateSessionsCache.some(x=>x.id===selectedTemplateSessionId))await selectTemplateSession(selectedTemplateSessionId);
+  else{$("templateSelectedArea").classList.add("hidden");selectedTemplateSessionId=null;}
+}
+function renderTemplateSessions(){
+  if(!templateSessionsCache.length){$("templateSessionList").innerHTML='<div class="empty">Este modelo ainda não possui sessões.</div>';return;}
+  $("templateSessionList").innerHTML=templateSessionsCache.map((x,i)=>`
+    <div class="plan-card"><div class="plan-row"><div><div class="plan-name">${escapeHtml(x.name)}</div><div class="plan-meta">Sessão ${i+1}</div></div><button class="secondary" data-open-template-session="${x.id}">Editar exercícios</button></div>
+    <div class="plan-actions"><button class="danger" data-delete-template-session="${x.id}">Excluir sessão</button></div></div>`).join("");
+  $("templateSessionList").querySelectorAll("[data-open-template-session]").forEach(b=>b.addEventListener("click",()=>selectTemplateSession(b.dataset.openTemplateSession)));
+  $("templateSessionList").querySelectorAll("[data-delete-template-session]").forEach(b=>b.addEventListener("click",()=>deleteTemplateSession(b.dataset.deleteTemplateSession)));
+}
+function renderTemplateSessionSelect(){
+  $("templateScheduleSession").innerHTML='<option value="">Selecione uma sessão...</option>'+templateSessionsCache.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join("");
+}
+$("templateSessionForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selectedTemplateId)return;
+  const name=$("templateSessionName").value.trim();
+  $("createTemplateSessionButton").disabled=true;
+  const {data,error}=await db.from("template_sessions").insert({template_id:selectedTemplateId,name,position:templateSessionsCache.length}).select("id").single();
+  $("createTemplateSessionButton").disabled=false;
+  if(error){$("templateSessionMessage").textContent=error.code==="23505"?"Já existe uma sessão com esse nome.":error.message;return;}
+  $("templateSessionForm").reset();$("templateSessionMessage").textContent="Sessão criada!";
+  await loadTemplateSessions();if(data?.id)await selectTemplateSession(data.id);
+});
+async function deleteTemplateSession(id){
+  const x=templateSessionsCache.find(v=>v.id===id);
+  if(!x||!confirm(`Excluir a sessão "${x.name}" e seus exercícios?`))return;
+  const {error}=await db.from("template_sessions").delete().eq("id",id);
+  if(error){alert("Erro ao excluir: "+error.message);return;}
+  if(selectedTemplateSessionId===id)selectedTemplateSessionId=null;
+  await loadTemplateSessions();
+}
+async function selectTemplateSession(id){
+  selectedTemplateSessionId=id;
+  const x=templateSessionsCache.find(v=>v.id===id);if(!x)return;
+  $("templateSelectedArea").classList.remove("hidden");
+  $("templateSelectedTitle").textContent=x.name;
+  await loadTemplateExercises();
+}
+async function loadTemplateExercises(){
+  if(!selectedTemplateSessionId)return;
+  $("templateExerciseList").innerHTML='<div class="empty">Carregando exercícios...</div>';
+  const {data,error}=await db.from("template_exercises").select("id,exercise_id,sets,rep_min,rep_max,warmup_sets,position").eq("template_session_id",selectedTemplateSessionId).order("position");
+  if(error){$("templateExerciseList").innerHTML='<div class="empty">Erro: '+escapeHtml(error.message)+'</div>';return;}
+  templateExercisesCache=data||[];
+  if(!templateExercisesCache.length){$("templateExerciseList").innerHTML='<div class="empty">Nenhum exercício nesta sessão.</div>';return;}
+  $("templateExerciseList").innerHTML=templateExercisesCache.map((pr,i)=>{
+    const ex=exercisesCache.find(x=>x.id===pr.exercise_id);
+    return `<div class="exercise"><div class="exercise-name">${i+1}. ${escapeHtml(ex?.name||"Exercício não encontrado")}</div><div class="exercise-description">${pr.warmup_sets||0} aquecimento + ${pr.sets} séries válidas · ${pr.rep_min}–${pr.rep_max} repetições</div><div class="exercise-actions"><button class="danger" data-remove-template-exercise="${pr.id}">Remover</button></div></div>`;
+  }).join("");
+  $("templateExerciseList").querySelectorAll("[data-remove-template-exercise]").forEach(b=>b.addEventListener("click",()=>removeTemplateExercise(b.dataset.removeTemplateExercise)));
+}
+$("templateExerciseForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!selectedTemplateSessionId)return;
+  const exercise_id=$("templateExerciseSelect").value;
+  const warmup_sets=Number($("templateWarmup").value),sets=Number($("templateSets").value);
+  const rep_min=Number($("templateRepMin").value),rep_max=Number($("templateRepMax").value);
+  if(!exercise_id){$("templateExerciseMessage").textContent="Selecione um exercício.";return;}
+  if(rep_min>rep_max){$("templateExerciseMessage").textContent="A repetição mínima não pode ser maior que a máxima.";return;}
+  $("addTemplateExerciseButton").disabled=true;
+  const {error}=await db.from("template_exercises").insert({template_session_id:selectedTemplateSessionId,exercise_id,warmup_sets,sets,rep_min,rep_max,position:templateExercisesCache.length});
+  $("addTemplateExerciseButton").disabled=false;
+  if(error){$("templateExerciseMessage").textContent="Não foi possível adicionar: "+error.message;return;}
+  $("templateExerciseForm").reset();$("templateWarmup").value="0";$("templateSets").value="3";$("templateRepMin").value="8";$("templateRepMax").value="12";
+  $("templateExerciseMessage").textContent="Exercício adicionado!";
+  await loadTemplateExercises();
+});
+async function removeTemplateExercise(id){
+  if(!confirm("Remover este exercício do modelo?"))return;
+  const {error}=await db.from("template_exercises").delete().eq("id",id);
+  if(error){alert("Erro ao remover: "+error.message);return;}
+  await loadTemplateExercises();
+}
+async function loadTemplateSchedule(){
+  if(!selectedTemplateId)return;
+  const sessionIds=templateSessionsCache.map(x=>x.id);
+  if(!sessionIds.length){templateScheduleCache=[];renderTemplateSchedule();return;}
+  const {data,error}=await db.from("template_weekly_schedule").select("id,template_session_id,weekday,position").in("template_session_id",sessionIds).order("weekday").order("position");
+  if(error){$("templateScheduleList").innerHTML='<div class="empty">Erro ao carregar semana: '+escapeHtml(error.message)+'</div>';return;}
+  templateScheduleCache=data||[];renderTemplateSchedule();
+}
+function renderTemplateSchedule(){
+  if(!templateScheduleCache.length){$("templateScheduleList").innerHTML='<div class="empty">Nenhum dia organizado ainda.</div>';return;}
+  $("templateScheduleList").innerHTML=templateScheduleCache.map(item=>{
+    const session=templateSessionsCache.find(x=>x.id===item.template_session_id);
+    return `<div class="plan-row" style="padding:10px 0;border-bottom:1px solid var(--border)"><div><div class="plan-name">${weekdayNames[item.weekday]}</div><div class="plan-meta">${escapeHtml(session?.name||"Sessão")}</div></div><button class="danger" data-remove-template-schedule="${item.id}">Remover</button></div>`;
+  }).join("");
+  $("templateScheduleList").querySelectorAll("[data-remove-template-schedule]").forEach(b=>b.addEventListener("click",()=>removeTemplateSchedule(b.dataset.removeTemplateSchedule)));
+}
+$("templateScheduleForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const template_session_id=$("templateScheduleSession").value;
+  const weekday=Number($("templateScheduleWeekday").value);
+  if(!template_session_id){$("templateScheduleMessage").textContent="Selecione uma sessão.";return;}
+  const {error}=await db.from("template_weekly_schedule").insert({template_session_id,weekday,position:0});
+  if(error){$("templateScheduleMessage").textContent=error.code==="23505"?"Essa sessão já está cadastrada nesse dia.":error.message;return;}
+  $("templateScheduleMessage").textContent="Dia adicionado!";
+  await loadTemplateSchedule();
+});
+async function removeTemplateSchedule(id){
+  const {error}=await db.from("template_weekly_schedule").delete().eq("id",id);
+  if(error){alert("Erro ao remover: "+error.message);return;}
+  await loadTemplateSchedule();
+}
+$("applyTemplateButton").addEventListener("click",async()=>{
+  const studentId=$("applyTemplateStudent").value;
+  if(!selectedTemplateId||!studentId){$("applyTemplateMessage").textContent="Selecione um aluno.";return;}
+  const template=templatesCache.find(x=>x.id===selectedTemplateId);
+  if(!confirm(`Copiar "${template?.name||"este modelo"}" para o aluno selecionado? Isso criará novas sessões na ficha individual.`))return;
+  $("applyTemplateButton").disabled=true;
+  $("applyTemplateMessage").textContent="Copiando estrutura...";
+  const {data:createdSessions,error:sessionError}=await db.from("workout_sessions")
+    .insert(templateSessionsCache.map((x,i)=>({student_id:studentId,name:x.name,position:i})))
+    .select("id,name");
+  if(sessionError){$("applyTemplateMessage").textContent="Erro ao copiar sessões: "+sessionError.message;$("applyTemplateButton").disabled=false;return;}
+  for(const original of templateSessionsCache){
+    const copy=createdSessions.find(x=>x.name===original.name);
+    if(!copy)continue;
+    const {data:items,error:itemError}=await db.from("template_exercises").select("exercise_id,sets,rep_min,rep_max,warmup_sets,position").eq("template_session_id",original.id).order("position");
+    if(itemError){$("applyTemplateMessage").textContent="Erro ao ler exercícios: "+itemError.message;$("applyTemplateButton").disabled=false;return;}
+    if(items?.length){
+      const {error}=await db.from("exercise_prescriptions").insert(items.map(x=>({...x,student_id:studentId,workout_session_id:copy.id})));
+      if(error){$("applyTemplateMessage").textContent="Erro ao copiar exercícios: "+error.message;$("applyTemplateButton").disabled=false;return;}
+    }
+  }
+  const sessionIds=templateSessionsCache.map(x=>x.id);
+  if(sessionIds.length){
+    const {data:schedules,error:scheduleError}=await db.from("template_weekly_schedule").select("template_session_id,weekday,position").in("template_session_id",sessionIds);
+    if(scheduleError){$("applyTemplateMessage").textContent="Erro ao ler semana: "+scheduleError.message;$("applyTemplateButton").disabled=false;return;}
+    for(const item of (schedules||[])){
+      const original=templateSessionsCache.find(x=>x.id===item.template_session_id);
+      const copy=createdSessions.find(x=>x.name===original?.name);
+      if(copy){
+        const {error}=await db.from("weekly_schedule").insert({student_id:studentId,workout_session_id:copy.id,weekday:item.weekday,position:item.position});
+        if(error){$("applyTemplateMessage").textContent="Sessões e exercícios copiados, mas houve erro na semana: "+error.message;$("applyTemplateButton").disabled=false;return;}
+      }
+    }
+  }
+  $("applyTemplateMessage").textContent="Modelo copiado! A ficha do aluno é independente do original.";
+  $("applyTemplateButton").disabled=false;
+});
 
 function hideLoadingScreen(){
   const screen=$("loadingScreen");
