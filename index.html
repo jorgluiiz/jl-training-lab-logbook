@@ -76,6 +76,32 @@ label{font-size:12px;color:#bdc7d6}
 .auth-sub{font-size:13px;color:var(--muted);margin:0 0 22px}
 .auth-toggle{text-align:center;color:#a9caff;font-size:12px;margin-top:18px;cursor:pointer}
 #authMessage{font-size:12px;color:var(--yellow);line-height:1.5}
+.terms-row{display:flex;align-items:flex-start;gap:9px;margin:2px 0 17px;font-size:12px;line-height:1.5;color:#bdc7d6}
+.terms-row input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:var(--blue)}
+.terms-link{color:#8bbaff;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-size:inherit}
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:2000;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-card{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px}
+.modal-card h2{font-size:19px;margin:0 0 16px}
+.terms-content{font-size:13px;line-height:1.65;color:#c6cfdd}
+.terms-content h3{font-size:14px;color:white;margin:18px 0 7px}
+.terms-content p{margin:0 0 12px}
+.confirmation-card{text-align:center;padding:28px 22px}
+.confirmation-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#1d382f;color:var(--green);font-size:27px;margin:0 auto 18px}
+.confirmation-card h2{font-size:21px;margin:0 0 10px}
+.confirmation-card p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 14px}
+.student-area{max-width:760px;margin:auto;padding:0 18px 40px}
+.student-area header{border-bottom:1px solid var(--border);margin-bottom:22px}
+.student-session{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;margin:12px 0}
+.student-session h3{font-size:15px;margin:0 0 12px}
+.student-exercise{padding:12px 0;border-top:1px solid var(--border)}
+.student-exercise:first-of-type{border-top:0}
+.student-exercise strong{font-size:13px}
+.student-exercise p{font-size:12px;color:var(--muted);margin:5px 0;line-height:1.5}
+.student-video{display:inline-block;color:#8bbaff;font-size:12px;margin-top:5px;text-decoration:none}
+.student-week{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px}
+.student-day{flex:0 0 82px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.student-day strong{display:block;font-size:11px;margin-bottom:7px}
+.student-day span{display:block;font-size:10px;color:var(--muted);line-height:1.4}
 .logout{font-size:11px;color:var(--muted);background:none;border:0}
 .video-link{display:inline-block;color:#78adff;font-size:12px;text-decoration:none;margin-top:10px}
 .video-link:hover{text-decoration:underline}
@@ -143,18 +169,82 @@ select:focus{border-color:var(--blue)}
     <form id="authForm">
       <div id="nameField" class="hidden">
         <label>Nome completo</label>
-        <input id="signupName" placeholder="Seu nome">
+        <input id="signupName" placeholder="Seu nome" autocomplete="name">
       </div>
       <label>E-mail</label>
-      <input id="email" type="email" required placeholder="seu@email.com">
+      <input id="email" type="email" required placeholder="seu@email.com" autocomplete="email">
       <label>Senha</label>
-      <input id="password" type="password" required minlength="6" placeholder="Sua senha">
+      <input id="password" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="new-password">
+      <div id="termsField" class="hidden">
+        <label class="terms-row">
+          <input id="termsAccepted" type="checkbox" required>
+          <span>Li e aceito os <button type="button" class="terms-link" id="openTerms">termos da consultoria</button>.</span>
+        </label>
+      </div>
       <button class="primary full" id="authButton" type="submit">Entrar</button>
     </form>
-    <div class="auth-toggle" id="toggleAuth">Não tem uma conta? Criar conta</div>
+    <div class="auth-toggle" id="toggleAuth"> </div>
     <p id="authMessage"></p>
   </div>
 </section>
+
+<section id="confirmationScreen" class="auth-wrap hidden">
+  <div class="auth-brand">
+    <img class="logo-image auth-logo" src="logo.png" alt="JL Training Lab">
+    <h1>JL TRAINING LAB</h1>
+    <p>TRAINING MANAGEMENT</p>
+  </div>
+  <div class="auth-card confirmation-card">
+    <div class="confirmation-icon">✓</div>
+    <h2>Cadastro concluído!</h2>
+    <p>Enviamos um e-mail de confirmação para o endereço informado.</p>
+    <p>Abra a mensagem e confirme seu endereço de e-mail para liberar o acesso à Área do Aluno. Se não encontrar, confira também a pasta de spam ou lixo eletrônico.</p>
+    <button class="primary full" id="backToLogin" type="button">Voltar para o login</button>
+  </div>
+</section>
+
+<section id="studentAreaScreen" class="student-area hidden">
+  <header>
+    <div class="brand">
+      <img class="logo-image header-logo" src="logo.png" alt="JL Training Lab">
+      <div><div class="brand-name">JL TRAINING LAB</div><div class="brand-sub">ÁREA DO ALUNO</div></div>
+    </div>
+    <button class="logout" id="studentLogout" type="button">Sair ↗</button>
+  </header>
+  <h1 class="page-title" id="studentWelcome">Olá!</h1>
+  <p class="page-subtitle">Aqui você acompanha seus treinos e informações da consultoria.</p>
+  <h2 class="section-title">Minha semana</h2>
+  <div id="studentWeek" class="student-week"><div class="empty">Carregando semana...</div></div>
+  <h2 class="section-title">Meus treinos</h2>
+  <div id="studentWorkouts"><div class="empty">Carregando treinos...</div></div>
+</section>
+
+<div id="termsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+  <div class="modal-card">
+    <h2 id="termsModalTitle">Termos e regras da consultoria JL Training Lab</h2>
+    <div class="terms-content">
+      <p>Abaixo, apresento as regras para permanência na consultoria. O objetivo é estabelecer uma boa comunicação e desenvolver a melhor relação possível entre treinador e aluno(a).</p>
+      <h3>1. Comunicação por mensagens</h3>
+      <p>Peço que evite, sempre que possível, o envio de áudios. Dessa forma, consigo organizar melhor os atendimentos e responder com agilidade a você e aos demais alunos.</p>
+      <p>O envio de áudios não é proibido, mas peço que sejam utilizados preferencialmente para assuntos importantes ou que demandem uma explicação mais detalhada.</p>
+      <h3>2. Horários de atendimento</h3>
+      <p>As mensagens enviadas fora do horário de atendimento serão respondidas assim que possível, respeitando a ordem de recebimento.</p>
+      <p>Peço que aguarde uma resposta antes de enviar novas mensagens sobre o mesmo assunto. Dessa forma, conseguimos manter a comunicação organizada e evitar mensagens acumuladas.</p>
+      <h3>3. Comprometimento com a consultoria</h3>
+      <p>Alunos que deixarem de responder às mensagens necessárias para o acompanhamento ou não preencherem os formulários de atualização poderão não ter a consultoria renovada.</p>
+      <p>O comprometimento e a participação do aluno são requisitos importantes para que o acompanhamento seja realizado adequadamente.</p>
+      <h3>4. Prazo para atualizações e ajustes</h3>
+      <p>As atualizações e os ajustes do protocolo possuem prazo de até 72 horas para serem realizados.</p>
+      <p>Em dias úteis, o prazo de resposta às mensagens é de até 24 horas. Entretanto, normalmente os retornos acontecem antes desses prazos.</p>
+      <h3>5. Preenchimento das atualizações físicas</h3>
+      <p>Entendo que nem sempre é possível preencher imediatamente os formulários de atualização física. Caso precise de mais tempo, peço apenas que me avise.</p>
+      <p>Se não houver o preenchimento do formulário em até 15 dias após o envio, e não houver comunicação prévia sobre o atraso, o aluno poderá ser retirado da consultoria.</p>
+      <p>Peço que não interprete essas regras como algo pessoal. Elas existem para garantir uma boa convivência, organizar o atendimento e permitir que eu ofereça a devida atenção a todos os alunos.</p>
+      <p>Conto com seu comprometimento para que possamos desenvolver um excelente trabalho juntos!</p>
+    </div>
+    <button class="secondary full" id="closeTerms" type="button">Fechar</button>
+  </div>
+</div>
 
 <div id="appScreen" class="hidden">
   <div class="app">
@@ -408,7 +498,9 @@ const SUPABASE_KEY="sb_publishable_q4O0sPDZGQWBQmUaXuT-Lg_jzp9uE60";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
-let isSignup=false;
+const TERMS_VERSION="2026-12-05-v1";
+const registrationMode=new URLSearchParams(window.location.search).get("cadastro")==="1";
+let isSignup=registrationMode;
 let editingStudentId=null;
 let editingExerciseId=null;
 let studentsCache=[];
@@ -451,40 +543,72 @@ $("goExercises").addEventListener("click",()=>showPage("exercisesPage"));
 $("goWorkouts").addEventListener("click",()=>{showPage("workoutsPage");populateWorkoutStudents();});
 $("logoutWorkouts").addEventListener("click",()=>db.auth.signOut());
 
-$("toggleAuth").addEventListener("click",()=>{
-  isSignup=!isSignup;
+function setAuthMode(){
   $("authTitle").textContent=isSignup?"Crie sua conta":"Bem-vindo de volta";
-  $("authSubtitle").textContent=isSignup?"Preencha os dados para criar sua conta.":"Entre na sua conta para continuar.";
+  $("authSubtitle").textContent=isSignup?"Preencha seus dados para acessar a consultoria.":"Entre na sua conta para continuar.";
   $("authButton").textContent=isSignup?"Criar conta":"Entrar";
-  $("toggleAuth").textContent=isSignup?"Já tem uma conta? Entrar":"Não tem uma conta? Criar conta";
   $("nameField").classList.toggle("hidden",!isSignup);
-  $("authMessage").textContent="";
+  $("termsField").classList.toggle("hidden",!isSignup);
+  $("signupName").required=isSignup;
+  $("termsAccepted").required=isSignup;
+  $("toggleAuth").classList.add("hidden");
+  if(isSignup){
+    $("authScreen").classList.remove("hidden");
+    $("confirmationScreen").classList.add("hidden");
+  }
+}
+
+$("openTerms").addEventListener("click",()=>$("termsModal").classList.remove("hidden"));
+$("closeTerms").addEventListener("click",()=>$("termsModal").classList.add("hidden"));
+$("termsModal").addEventListener("click",e=>{
+  if(e.target===$("termsModal"))$("termsModal").classList.add("hidden");
 });
+$("backToLogin").addEventListener("click",()=>{
+  window.location.href=window.location.origin+window.location.pathname;
+});
+
+setAuthMode();
 
 $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  if(isSignup&& !$("termsAccepted").checked){
+    $("authMessage").textContent="É necessário ler e aceitar os termos da consultoria.";
+    return;
+  }
   $("authButton").disabled=true;
   $("authMessage").textContent="Aguarde...";
   const email=$("email").value.trim();
   const password=$("password").value;
   let result;
 
-  if(isSignup){
-    result=await db.auth.signUp({
-      email,password,
-      options:{
-        data:{full_name:$("signupName").value.trim()},
-        emailRedirectTo:window.location.href
-      }
-    });
-  }else{
-    result=await db.auth.signInWithPassword({email,password});
+  try{
+    if(isSignup){
+      result=await db.auth.signUp({
+        email,password,
+        options:{
+          data:{
+            full_name:$("signupName").value.trim(),
+            terms_accepted:true,
+            terms_version:TERMS_VERSION,
+            terms_accepted_at:new Date().toISOString()
+          },
+          emailRedirectTo:window.location.origin+window.location.pathname
+        }
+      });
+    }else{
+      result=await db.auth.signInWithPassword({email,password});
+    }
+  }catch(error){
+    $("authMessage").textContent="Não foi possível concluir a solicitação. Tente novamente.";
+    $("authButton").disabled=false;
+    return;
   }
 
   $("authButton").disabled=false;
   if(result.error){$("authMessage").textContent=result.error.message;return;}
-  if(isSignup&&!result.data.session){
-    $("authMessage").textContent="Cadastro iniciado! Confira seu e-mail para confirmar a conta.";
+  if(isSignup){
+    $("authScreen").classList.add("hidden");
+    $("confirmationScreen").classList.remove("hidden");
     return;
   }
   if(result.data.session)await loadApp(result.data.session.user);
@@ -501,13 +625,24 @@ async function loadApp(user){
     return;
   }
 
+  if(profile.role==="student"){
+    $("authScreen").classList.add("hidden");
+    $("confirmationScreen").classList.add("hidden");
+    $("appScreen").classList.add("hidden");
+    $("studentAreaScreen").classList.remove("hidden");
+    await loadStudentArea(user);
+    return;
+  }
+
   if(profile.role!=="admin"){
-    alert("A área do aluno ainda está em desenvolvimento.");
+    $("authMessage").textContent="Seu perfil não possui permissão para acessar esta aplicação.";
     await db.auth.signOut();
     return;
   }
 
   $("authScreen").classList.add("hidden");
+  $("confirmationScreen").classList.add("hidden");
+  $("studentAreaScreen").classList.add("hidden");
   $("appScreen").classList.remove("hidden");
   $("userEmail").textContent=user.email||"Administrador";
   showPage("dashboardPage");
@@ -524,12 +659,88 @@ async function checkSession(){
 db.auth.onAuthStateChange(event=>{
   if(event==="SIGNED_OUT"){
     $("appScreen").classList.add("hidden");
+    $("studentAreaScreen").classList.add("hidden");
+    if(!$("confirmationScreen").classList.contains("hidden"))return;
     $("authScreen").classList.remove("hidden");
   }
 });
 
 $("logoutButton").addEventListener("click",()=>db.auth.signOut());
 $("logoutExercises").addEventListener("click",()=>db.auth.signOut());
+$("studentLogout").addEventListener("click",()=>db.auth.signOut());
+
+const studentWeekdays=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+async function loadStudentArea(user){
+  $("studentWelcome").textContent="Olá, "+(user.user_metadata?.full_name||"aluno")+"!";
+  $("studentWeek").innerHTML='<div class="empty">Carregando semana...</div>';
+  $("studentWorkouts").innerHTML='<div class="empty">Carregando treinos...</div>';
+
+  const {data:student,error:studentError}=await db.from("students")
+    .select("id,full_name").eq("user_id",user.id).maybeSingle();
+  if(studentError||!student){
+    $("studentWeek").innerHTML='<div class="empty">Não foi possível localizar seu cadastro. Entre em contato com o treinador.</div>';
+    $("studentWorkouts").innerHTML="";
+    return;
+  }
+  $("studentWelcome").textContent="Olá, "+(student.full_name||"aluno")+"!";
+
+  const [sessionsResult,scheduleResult]=await Promise.all([
+    db.from("workout_sessions").select("id,name,position").eq("student_id",student.id).order("position"),
+    db.from("weekly_schedule").select("workout_session_id,weekday,position").eq("student_id",student.id).order("weekday").order("position")
+  ]);
+  if(sessionsResult.error||scheduleResult.error){
+    const err=sessionsResult.error||scheduleResult.error;
+    $("studentWeek").innerHTML='<div class="empty">Não foi possível carregar sua semana.</div>';
+    $("studentWorkouts").innerHTML='<div class="empty">Erro ao carregar os treinos: '+escapeHtml(err.message)+'</div>';
+    return;
+  }
+  const sessions=sessionsResult.data||[];
+  const schedule=scheduleResult.data||[];
+  const sessionMap=new Map(sessions.map(x=>[x.id,x]));
+  const weekMap=new Map();
+  schedule.forEach(item=>{
+    if(!weekMap.has(item.weekday))weekMap.set(item.weekday,[]);
+    const session=sessionMap.get(item.workout_session_id);
+    if(session)weekMap.get(item.weekday).push(session.name);
+  });
+  $("studentWeek").innerHTML=studentWeekdays.map((day,index)=>{
+    const names=weekMap.get(index)||[];
+    return '<div class="student-day"><strong>'+day+'</strong><span>'+(names.length?names.map(escapeHtml).join("<br>"):'—')+'</span></div>';
+  }).join("");
+
+  if(!sessions.length){
+    $("studentWorkouts").innerHTML='<div class="card empty">Seu espaço está pronto! Seu treinador ainda está preparando seu primeiro treino. Assim que a ficha for disponibilizada, ela aparecerá aqui.</div>';
+    return;
+  }
+  const {data:prescriptions,error:prescriptionError}=await db.from("exercise_prescriptions")
+    .select("id,workout_session_id,exercise_id,sets,rep_min,rep_max,warmup_sets,position")
+    .eq("student_id",student.id).order("position");
+  if(prescriptionError){
+    $("studentWorkouts").innerHTML='<div class="empty">Erro ao carregar os exercícios: '+escapeHtml(prescriptionError.message)+'</div>';
+    return;
+  }
+  const exerciseIds=[...new Set((prescriptions||[]).map(x=>x.exercise_id).filter(Boolean))];
+  let exerciseRows=[];
+  if(exerciseIds.length){
+    const {data,error}=await db.from("exercises").select("id,name,description,video_url").in("id",exerciseIds);
+    if(error){$("studentWorkouts").innerHTML='<div class="empty">Erro ao carregar a biblioteca de exercícios.</div>';return;}
+    exerciseRows=data||[];
+  }
+  const exerciseMap=new Map(exerciseRows.map(x=>[x.id,x]));
+  $("studentWorkouts").innerHTML=sessions.map(session=>{
+    const items=(prescriptions||[]).filter(x=>x.workout_session_id===session.id).sort((a,b)=>a.position-b.position);
+    const days=schedule.filter(x=>x.workout_session_id===session.id).map(x=>studentWeekdays[x.weekday]||"").filter(Boolean);
+    const body=items.length?items.map(item=>{
+      const ex=exerciseMap.get(item.exercise_id);
+      if(!ex)return '';
+      const reps=item.rep_min===item.rep_max?String(item.rep_min):(item.rep_min+"–"+item.rep_max);
+      let video="";
+      try{const url=new URL(ex.video_url);if(url.protocol==="https:"&&["youtube.com","www.youtube.com","youtu.be","www.youtube-nocookie.com"].includes(url.hostname))video='<a class="student-video" href="'+escapeHtml(url.href)+'" target="_blank" rel="noopener noreferrer">Assistir demonstração ↗</a>';}catch(e){}
+      return '<div class="student-exercise"><strong>'+escapeHtml(ex.name)+'</strong><p>'+escapeHtml(String(item.sets))+' séries · '+escapeHtml(reps)+' repetições'+(item.warmup_sets? ' · '+escapeHtml(String(item.warmup_sets))+' aquecimento':'')+'</p>'+(ex.description?'<p>'+escapeHtml(ex.description)+'</p>':'')+video+'</div>';
+    }).join(""):'<p class="message">Os exercícios desta sessão ainda não foram adicionados.</p>';
+    return '<article class="student-session"><h3>'+escapeHtml(session.name)+'</h3>'+(days.length?'<p class="plan-meta">Na semana: '+escapeHtml(days.join(", "))+'</p>':'')+body+'</article>';
+  }).join("");
+}
 
 /* ALUNOS */
 
