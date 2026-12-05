@@ -115,6 +115,8 @@ select:focus{border-color:var(--blue)}
 .plan-meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
 .plan-actions{display:flex;gap:8px;margin-top:12px}
 .plan-actions button{flex:1}
+.session-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.session-tools button{flex:1;min-width:76px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-grid input{min-width:0}
 @media(max-width:390px){.nav-inner{gap:3px}.nav-btn{font-size:10px;padding-left:2px;padding-right:2px}.nav-btn span{font-size:17px}}
@@ -839,13 +841,54 @@ async function loadWorkoutSessions(){
 }
 function renderWorkoutSessions(){
   if(!workoutSessionsCache.length){$("workoutSessionList").innerHTML='<div class="empty">Esta ficha ainda não possui sessões. Crie a primeira acima.</div>';return;}
-  $("workoutSessionList").innerHTML=workoutSessionsCache.map((session,i)=>`<div class="plan-card"><div class="plan-row"><div><div class="plan-name">${escapeHtml(session.name)}</div><div class="plan-meta">Sessão ${i+1}</div></div><button class="secondary" data-select-session="${session.id}">Editar exercícios</button></div><div class="plan-actions"><button class="danger" data-delete-session="${session.id}">Excluir sessão</button></div></div>`).join("");
+  $("workoutSessionList").innerHTML=workoutSessionsCache.map((session,i)=>`<div class="plan-card"><div class="plan-row"><div><div class="plan-name">${escapeHtml(session.name)}</div><div class="plan-meta">Sessão ${i+1}</div></div><button class="secondary" data-select-session="${session.id}">Editar exercícios</button></div><div class="session-tools"><button class="secondary" data-rename-workout="${session.id}">Renomear</button><button class="secondary" data-duplicate-workout="${session.id}">Duplicar</button><button class="secondary" data-move-workout="${session.id}" data-direction="-1" ${i===0?"disabled":""}>↑ Subir</button><button class="secondary" data-move-workout="${session.id}" data-direction="1" ${i===workoutSessionsCache.length-1?"disabled":""}>↓ Descer</button><button class="danger" data-delete-session="${session.id}">Excluir</button></div></div>`).join("");
   $("workoutSessionList").querySelectorAll("[data-select-session]").forEach(b=>b.addEventListener("click",()=>selectWorkoutSession(b.dataset.selectSession)));
   $("workoutSessionList").querySelectorAll("[data-delete-session]").forEach(b=>b.addEventListener("click",()=>deleteWorkoutSession(b.dataset.deleteSession)));
+  $("workoutSessionList").querySelectorAll("[data-rename-workout]").forEach(b=>b.addEventListener("click",()=>renameWorkoutSession(b.dataset.renameWorkout)));
+  $("workoutSessionList").querySelectorAll("[data-duplicate-workout]").forEach(b=>b.addEventListener("click",()=>duplicateWorkoutSession(b.dataset.duplicateWorkout)));
+  $("workoutSessionList").querySelectorAll("[data-move-workout]").forEach(b=>b.addEventListener("click",()=>moveSession(workoutSessionsCache,b.dataset.moveWorkout,Number(b.dataset.direction),"workout_sessions","workoutSessionMessage")));
 }
 function renderSessionSelects(){
   const opts='<option value="">Selecione uma sessão...</option>'+workoutSessionsCache.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join("");
   const schedule=$("scheduleSessionSelect");const old=schedule.value;schedule.innerHTML=opts;if(workoutSessionsCache.some(x=>x.id===old))schedule.value=old;
+}
+async function moveSession(cache,id,direction,table,messageId){
+  const from=cache.findIndex(x=>x.id===id),to=from+direction;
+  if(from<0||to<0||to>=cache.length)return;
+  const reordered=[...cache];[reordered[from],reordered[to]]=[reordered[to],reordered[from]];
+  for(let i=0;i<reordered.length;i++){
+    const {error}=await db.from(table).update({position:i}).eq("id",reordered[i].id);
+    if(error){$(messageId).textContent="Não foi possível reordenar: "+error.message;return;}
+  }
+  if(table==="workout_sessions")await loadWorkoutSessions();else await loadTemplateSessions();
+}
+async function renameWorkoutSession(id){
+  const item=workoutSessionsCache.find(x=>x.id===id);if(!item)return;
+  const name=prompt("Novo nome da sessão:",item.name);if(name===null)return;
+  if(!name.trim())return alert("Informe um nome para a sessão.");
+  const {error}=await db.from("workout_sessions").update({name:name.trim()}).eq("id",id);
+  if(error){alert("Não foi possível renomear: "+error.message);return;}
+  await loadWorkoutSessions();
+}
+async function duplicateWorkoutSession(id){
+  const source=workoutSessionsCache.find(x=>x.id===id);if(!source)return;
+  const name=prompt("Nome da sessão duplicada:",source.name+" (cópia)");if(name===null)return;
+  if(!name.trim())return alert("Informe um nome para a cópia.");
+  const {data:copy,error}=await db.from("workout_sessions").insert({student_id:selectedWorkoutStudentId,name:name.trim(),position:workoutSessionsCache.length}).select("id").single();
+  if(error){alert("Não foi possível criar a cópia: "+error.message);return;}
+  const {data:items,error:readError}=await db.from("exercise_prescriptions").select("exercise_id,sets,rep_min,rep_max,warmup_sets,position").eq("workout_session_id",id).order("position");
+  if(readError){alert("Sessão criada, mas não foi possível ler os exercícios: "+readError.message);return;}
+  if(items?.length){
+    const {error:copyError}=await db.from("exercise_prescriptions").insert(items.map(x=>({...x,student_id:selectedWorkoutStudentId,workout_session_id:copy.id})));
+    if(copyError){alert("Sessão criada, mas houve erro ao copiar exercícios: "+copyError.message);return;}
+  }
+  const {data:schedules,error:scheduleReadError}=await db.from("weekly_schedule").select("weekday,position").eq("workout_session_id",id);
+  if(scheduleReadError){alert("Sessão e exercícios copiados, mas não foi possível copiar a organização semanal: "+scheduleReadError.message);return;}
+  if(schedules?.length){
+    const {error:scheduleCopyError}=await db.from("weekly_schedule").insert(schedules.map(x=>({...x,student_id:selectedWorkoutStudentId,workout_session_id:copy.id})));
+    if(scheduleCopyError){alert("Sessão e exercícios copiados, mas houve erro ao copiar a organização semanal: "+scheduleCopyError.message);return;}
+  }
+  await loadWorkoutSessions();await selectWorkoutSession(copy.id);
 }
 $("workoutSessionForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!selectedWorkoutStudentId)return;
@@ -1016,9 +1059,12 @@ function renderTemplateSessions(){
   if(!templateSessionsCache.length){$("templateSessionList").innerHTML='<div class="empty">Este modelo ainda não possui sessões.</div>';return;}
   $("templateSessionList").innerHTML=templateSessionsCache.map((x,i)=>`
     <div class="plan-card"><div class="plan-row"><div><div class="plan-name">${escapeHtml(x.name)}</div><div class="plan-meta">Sessão ${i+1}</div></div><button class="secondary" data-open-template-session="${x.id}">Editar exercícios</button></div>
-    <div class="plan-actions"><button class="danger" data-delete-template-session="${x.id}">Excluir sessão</button></div></div>`).join("");
+    <div class="session-tools"><button class="secondary" data-rename-template="${x.id}">Renomear</button><button class="secondary" data-duplicate-template="${x.id}">Duplicar</button><button class="secondary" data-move-template="${x.id}" data-direction="-1" ${i===0?"disabled":""}>↑ Subir</button><button class="secondary" data-move-template="${x.id}" data-direction="1" ${i===templateSessionsCache.length-1?"disabled":""}>↓ Descer</button><button class="danger" data-delete-template-session="${x.id}">Excluir</button></div></div>`).join("");
   $("templateSessionList").querySelectorAll("[data-open-template-session]").forEach(b=>b.addEventListener("click",()=>selectTemplateSession(b.dataset.openTemplateSession)));
   $("templateSessionList").querySelectorAll("[data-delete-template-session]").forEach(b=>b.addEventListener("click",()=>deleteTemplateSession(b.dataset.deleteTemplateSession)));
+  $("templateSessionList").querySelectorAll("[data-rename-template]").forEach(b=>b.addEventListener("click",()=>renameTemplateSession(b.dataset.renameTemplate)));
+  $("templateSessionList").querySelectorAll("[data-duplicate-template]").forEach(b=>b.addEventListener("click",()=>duplicateTemplateSession(b.dataset.duplicateTemplate)));
+  $("templateSessionList").querySelectorAll("[data-move-template]").forEach(b=>b.addEventListener("click",()=>moveSession(templateSessionsCache,b.dataset.moveTemplate,Number(b.dataset.direction),"template_sessions","templateSessionMessage")));
 }
 function renderTemplateSessionSelect(){
   $("templateScheduleSession").innerHTML='<option value="">Selecione uma sessão...</option>'+templateSessionsCache.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join("");
@@ -1033,6 +1079,34 @@ $("templateSessionForm").addEventListener("submit",async e=>{
   $("templateSessionForm").reset();$("templateSessionMessage").textContent="Sessão criada!";
   await loadTemplateSessions();if(data?.id)await selectTemplateSession(data.id);
 });
+async function renameTemplateSession(id){
+  const item=templateSessionsCache.find(x=>x.id===id);if(!item)return;
+  const name=prompt("Novo nome da sessão:",item.name);if(name===null)return;
+  if(!name.trim())return alert("Informe um nome para a sessão.");
+  const {error}=await db.from("template_sessions").update({name:name.trim()}).eq("id",id);
+  if(error){alert("Não foi possível renomear: "+error.message);return;}
+  await loadTemplateSessions();
+}
+async function duplicateTemplateSession(id){
+  const source=templateSessionsCache.find(x=>x.id===id);if(!source)return;
+  const name=prompt("Nome da sessão duplicada:",source.name+" (cópia)");if(name===null)return;
+  if(!name.trim())return alert("Informe um nome para a cópia.");
+  const {data:copy,error}=await db.from("template_sessions").insert({template_id:selectedTemplateId,name:name.trim(),position:templateSessionsCache.length}).select("id").single();
+  if(error){alert("Não foi possível criar a cópia: "+error.message);return;}
+  const {data:items,error:readError}=await db.from("template_exercises").select("exercise_id,sets,rep_min,rep_max,warmup_sets,position").eq("template_session_id",id).order("position");
+  if(readError){alert("Sessão criada, mas não foi possível ler os exercícios: "+readError.message);return;}
+  if(items?.length){
+    const {error:copyError}=await db.from("template_exercises").insert(items.map(x=>({...x,template_session_id:copy.id})));
+    if(copyError){alert("Sessão criada, mas houve erro ao copiar exercícios: "+copyError.message);return;}
+  }
+  const {data:schedules,error:scheduleReadError}=await db.from("template_weekly_schedule").select("weekday,position").eq("template_session_id",id);
+  if(scheduleReadError){alert("Sessão e exercícios copiados, mas não foi possível copiar a organização semanal: "+scheduleReadError.message);return;}
+  if(schedules?.length){
+    const {error:scheduleCopyError}=await db.from("template_weekly_schedule").insert(schedules.map(x=>({...x,template_session_id:copy.id})));
+    if(scheduleCopyError){alert("Sessão e exercícios copiados, mas houve erro ao copiar a organização semanal: "+scheduleCopyError.message);return;}
+  }
+  await loadTemplateSessions();await selectTemplateSession(copy.id);
+}
 async function deleteTemplateSession(id){
   const x=templateSessionsCache.find(v=>v.id===id);
   if(!x||!confirm(`Excluir a sessão "${x.name}" e seus exercícios?`))return;
