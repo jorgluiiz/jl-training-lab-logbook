@@ -919,7 +919,7 @@ async function openStudentWorkout(workoutSessionId){
   const workout=(window.jlWorkoutSessions||[]).find(x=>x.id===workoutSessionId);
   if(!workout||!window.jlStudentId)return;
   overlay.classList.remove("hidden");
-  if(!frame.dataset.loaded){frame.srcdoc=JL_LOGBOOK_SRC;frame.dataset.loaded="1";jlLogbookFrameReady=false;}
+  if(!frame.dataset.loaded){frame.srcdoc=JL_LOGBOOK_SRC.replace(/\\u003c/gi,"<").replace(/\\u003e/gi,">");frame.dataset.loaded="1";jlLogbookFrameReady=false;}
   const {data:prescriptions,error:prescriptionError}=await db.from("exercise_prescriptions")
     .select("exercise_id,sets,rep_min,rep_max,warmup_sets,position")
     .eq("student_id",window.jlStudentId).eq("workout_session_id",workoutSessionId).order("position");
