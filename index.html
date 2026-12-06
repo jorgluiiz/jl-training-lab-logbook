@@ -184,7 +184,49 @@ select:focus{border-color:var(--blue)}
 #integratedWorkoutOverlay{z-index:5000}
 
 
-.student-back{border:1px solid var(--border);background:transparent;color:#c9d7e9;border-radius:9px;padding:10px 12px;font-size:13px;font-weight:700;margin:2px 0 12px}.student-detail-exercise{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0}.student-detail-exercise h3{font-size:15px;margin:0 0 6px}.student-detail-exercise p{font-size:13px;line-height:1.45;color:var(--muted);margin:5px 0}.student-detail-exercise .student-video{display:inline-block;margin-top:7px}.student-start-workout{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;font-size:16px;font-weight:800;padding:15px;margin:16px 0 24px}.student-bottom-nav{grid-template-columns:repeat(3,1fr)}
+.student-back{border:1px solid #34465f;background:#182333;color:#c9d7e9;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:700;margin:2px 0 15px}
+#studentPanelWorkoutDetail .student-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 17px}
+#studentPanelWorkoutDetail .student-detail-heading .page-title{font-size:23px;letter-spacing:-.4px;margin:0 0 5px;color:#f3f6fb}
+#studentPanelWorkoutDetail .student-detail-heading .page-subtitle{font-size:11px;line-height:1.5;margin:0;color:#aeb9ca}
+#studentPanelWorkoutDetail .student-detail-count{flex:0 0 auto;border:1px solid #34465f;background:#182333;color:#9fc4f2;border-radius:10px;padding:8px 10px;font-size:10px;font-weight:800}
+.student-detail-exercise{background:linear-gradient(145deg,#192331 0%,#151c27 100%);border:1px solid #2d3a4d;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 6px 16px #0002}
+.student-detail-exercise-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.student-detail-number{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:#263449;color:#a9caff;font-size:10px;font-weight:800}
+.student-detail-exercise h3{font-size:14px;line-height:1.3;color:#f2f5fa;margin:2px 0 0}
+.student-detail-prescription{font-size:11px;line-height:1.5;color:#c5d3e5;margin:0 0 10px;padding:8px 10px;background:#202c3b;border:1px solid #303f53;border-radius:8px}
+.student-detail-exercise p{font-size:12px;line-height:1.5;color:#aebbd0;margin:8px 0}
+.student-detail-gif{display:block;width:100%;max-height:230px;object-fit:contain;background:#0e141e;border:1px solid #2b394c;border-radius:10px;margin:10px 0 5px;cursor:zoom-in}
+.student-gif-hint{font-size:9px!important;color:#8194ae!important;text-align:center;margin:3px 0 9px!important}
+.student-detail-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.student-detail-links a{display:inline-flex;align-items:center;gap:6px;border:1px solid #3a5576;background:#1c2b3e;color:#bcd7fa;border-radius:8px;padding:9px 11px;text-decoration:none;font-size:11px;font-weight:700}
+.student-start-workout{width:100%;border:1px solid #4779b4;border-radius:10px;background:#315f99;color:white;font-size:13px;font-weight:800;padding:13px;margin:16px 0 24px;box-shadow:0 6px 16px #0002}
+.student-gif-modal{position:fixed;inset:0;z-index:7000;background:#05080deF;display:none;align-items:center;justify-content:center;padding:18px}
+.student-gif-modal.show{display:flex}
+.student-gif-modal-inner{width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.student-gif-modal img{display:block;max-width:100%;max-height:78vh;object-fit:contain;margin:auto;border-radius:12px}
+.student-gif-modal button{align-self:flex-end;border:1px solid #40516b;background:#1b2636;color:#e4edf9;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700}
+.student-admin-gif-thumb{width:58px;height:58px;object-fit:contain;background:#111823;border:1px solid #2a3546;border-radius:8px;margin:8px 0}
+.student-bottom-nav{grid-template-columns:repeat(3,1fr)}
+
+/* FICHA — refinamento visual alinhado à Home */
+#studentPanelWorkouts .student-workouts-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 0 19px}
+#studentPanelWorkouts .student-workouts-heading .page-title{font-size:23px;letter-spacing:-.4px;margin:0 0 4px;color:#f3f6fb}
+#studentPanelWorkouts .student-workouts-heading .page-subtitle{font-size:12px;margin:0;color:#aeb9ca}
+#studentPanelWorkouts .student-workouts-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid #34465f;border-radius:11px;background:#182333;color:#8fb7e9;font-size:17px}
+#studentPanelWorkouts .student-session-card{position:relative;background:linear-gradient(145deg,#192331 0%,#151c27 100%);border:1px solid #2d3a4d;border-radius:14px;padding:15px;margin:0 0 11px;box-shadow:0 7px 18px #0002}
+#studentPanelWorkouts .student-session-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#studentPanelWorkouts .student-session-number{font-size:10px;font-weight:800;letter-spacing:1px;color:#8da2bd}
+#studentPanelWorkouts .student-session-status{font-size:8px;font-weight:800;letter-spacing:1px;color:#91b8ec;background:#22344b;border:1px solid #344e6e;border-radius:20px;padding:5px 8px}
+#studentPanelWorkouts .student-session-card h3{font-size:16px;line-height:1.25;letter-spacing:-.2px;color:#f2f5fa;margin:0 0 12px}
+#studentPanelWorkouts .student-session-days{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#studentPanelWorkouts .student-session-days span{font-size:10px;font-weight:650;color:#bdcce0;background:#202c3b;border:1px solid #303f53;border-radius:7px;padding:5px 8px}
+#studentPanelWorkouts .student-session-unscheduled{font-size:10px;color:#8998ad;margin:0 0 14px}
+#studentPanelWorkouts .student-session-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #2a3545;padding-top:12px}
+#studentPanelWorkouts .student-session-footer>span{display:flex;align-items:center;gap:7px;color:#aebbd0;font-size:10px;white-space:nowrap}
+#studentPanelWorkouts .student-session-dot{width:6px;height:6px;border-radius:50%;background:#729ed4;display:inline-block}
+#studentPanelWorkouts .student-session .open-workout{width:auto;min-width:112px;margin:0;padding:9px 12px;background:#263a53;border:1px solid #3a5576;border-radius:8px;color:#dceaff;font-size:10px;font-weight:750}
+#studentPanelWorkouts .student-session .open-workout:active{background:#304a69;border-color:#6b9bd2}
+@media(max-width:360px){#studentPanelWorkouts .student-session-card{padding:13px}#studentPanelWorkouts .student-session-footer{gap:7px}#studentPanelWorkouts .student-session .open-workout{min-width:100px;padding:9px 8px}}
 
 /* HOME — refinamento visual Beta 6 */
 #studentAreaScreen>header{padding:9px 0 10px;margin-bottom:17px;border-bottom-color:#273244}
@@ -273,14 +315,14 @@ select:focus{border-color:var(--blue)}
     <h2 class="student-section-title">Próximo treino</h2><div id="studentNextWorkout" class="student-next-card"><small>Preparando sua programação</small><h3>Carregando...</h3></div>
     <h2 class="student-section-title">Minha semana</h2><div id="studentWeek" class="student-week"><div class="empty">Carregando semana...</div></div>
   </div>
-  <div id="studentPanelWorkouts" class="student-panel"><h1 class="page-title">Minha ficha</h1><p class="page-subtitle">Selecione um treino para conferir os exercícios.</p><div id="studentWorkouts"><div class="empty">Carregando treinos...</div></div></div>
+  <div id="studentPanelWorkouts" class="student-panel student-workouts-panel"><div class="student-workouts-heading"><div><h1 class="page-title">Minha ficha</h1><p class="page-subtitle">Sua programação de treinamento.</p></div><span class="student-workouts-mark" aria-hidden="true">✦</span></div><div id="studentWorkouts"><div class="empty">Carregando treinos...</div></div></div>
   <div id="studentPanelWorkoutDetail" class="student-panel">
     <button class="student-back" type="button" onclick="goStudentPanel('workouts')">← Voltar para minha ficha</button>
-    <h1 class="page-title" id="studentWorkoutDetailTitle">Treino</h1>
-    <p class="page-subtitle" id="studentWorkoutDetailMeta">Confira os exercícios deste treino.</p>
+    <div class="student-detail-heading"><div><h1 class="page-title" id="studentWorkoutDetailTitle">Treino</h1><p class="page-subtitle" id="studentWorkoutDetailMeta">Confira os exercícios deste treino.</p></div><span class="student-detail-count" id="studentWorkoutDetailCount">0 EXERCÍCIOS</span></div>
     <div id="studentWorkoutDetailExercises"></div>
-    <button class="student-start-workout" id="studentStartWorkout" type="button">Iniciar treino</button>
+    <button class="student-start-workout" id="studentStartWorkout" type="button">Iniciar treino →</button>
   </div>
+  <div id="studentGifModal" class="student-gif-modal" role="dialog" aria-modal="true" aria-label="GIF do exercício" onclick="if(event.target===this)closeStudentGif()"><div class="student-gif-modal-inner"><button type="button" onclick="closeStudentGif()">Fechar ✕</button><img id="studentGifModalImage" alt="Demonstração ampliada do exercício"></div></div>
   <div id="studentPanelProgress" class="student-panel"><h1 class="page-title">Progresso dos treinos</h1><div class="student-mini-card"><h3>Histórico de treinos</h3><p>Seus registros e gráficos de evolução aparecerão aqui após as sessões concluídas.</p></div></div>
   <div id="studentPanelPersonal" class="student-panel"><h1 class="page-title">Progresso pessoal</h1><div class="student-mini-card"><h3>Acompanhamento</h3><p>Esta área reunirá os dados de peso e medidas enviados nos seus feedbacks semanais.</p></div></div>
   <div id="studentPanelHabits" class="student-panel"><h1 class="page-title">Hábitos</h1><div class="student-mini-card"><h3>Hábitos diários</h3><p>Em breve: água, passos e seus outros indicadores de rotina.</p></div></div>
@@ -421,6 +463,9 @@ select:focus{border-color:var(--blue)}
           <textarea id="exerciseDescription" placeholder="Observações ou orientações sobre o exercício..."></textarea>
           <label>Link do vídeo no YouTube (opcional)</label>
           <input id="exerciseVideo" type="url" placeholder="https://www.youtube.com/watch?v=...">
+          <label>Link direto do GIF (opcional)</label>
+          <input id="exerciseGif" type="url" placeholder="https://site.com/exercicio.gif">
+          <small class="form-description">Use o endereço direto do arquivo GIF, não a página onde ele aparece.</small>
           <button class="primary full" id="saveExerciseButton" type="submit">Cadastrar exercício</button>
           <button class="secondary full hidden" id="cancelExerciseEdit" type="button" style="margin-top:9px">Cancelar edição</button>
         </form>
@@ -891,7 +936,7 @@ async function loadStudentArea(user){
   const exerciseIds=[...new Set((prescriptions||[]).map(x=>x.exercise_id).filter(Boolean))];
   let exerciseRows=[];
   if(exerciseIds.length){
-    const {data,error}=await db.from("exercises").select("id,name,description,video_url").in("id",exerciseIds);
+    const {data,error}=await db.from("exercises").select("id,name,description,video_url,gif_url").in("id",exerciseIds);
     if(error){$("studentWorkouts").innerHTML='<div class="empty">Erro ao carregar a biblioteca de exercícios.</div>';return;}
     exerciseRows=data||[];
   }
@@ -899,10 +944,18 @@ async function loadStudentArea(user){
   window.jlStudentPrescriptions=prescriptions||[];
   window.jlStudentExerciseMap=exerciseMap;
   window.jlStudentSchedule=schedule;
-  $("studentWorkouts").innerHTML=sessions.map(session=>{
+  $("studentWorkouts").innerHTML=sessions.map((session,index)=>{
     const items=(prescriptions||[]).filter(x=>x.workout_session_id===session.id).sort((a,b)=>a.position-b.position);
     const days=schedule.filter(x=>x.workout_session_id===session.id).map(x=>studentWeekdays[x.weekday]||"").filter(Boolean);
-    return '<article class="student-session"><h3>'+escapeHtml(session.name)+'</h3>'+(days.length?'<p class="plan-meta">Na semana: '+escapeHtml(days.join(", "))+'</p>':'')+'<p class="page-subtitle">'+items.length+' exercício(s) na programação</p><button class="open-workout" type="button" onclick="openStudentWorkout(\''+session.id+'\')">Ver treino →</button></article>';
+    const dayMarkup=days.length
+      ? '<div class="student-session-days">'+days.map(day=>'<span>'+escapeHtml(day)+'</span>').join('')+'</div>'
+      : '<p class="student-session-unscheduled">Dias ainda não definidos</p>';
+    return '<article class="student-session student-session-card">'
+      +'<div class="student-session-top"><div class="student-session-number">'+String(index+1).padStart(2,'0')+'</div><span class="student-session-status">'+(days.length?'PROGRAMADO':'A DEFINIR')+'</span></div>'
+      +'<h3>'+escapeHtml(session.name)+'</h3>'
+      +dayMarkup
+      +'<div class="student-session-footer"><span><span class="student-session-dot"></span>'+items.length+' exercício(s)</span><button class="open-workout" type="button" onclick="openStudentWorkout(\''+session.id+'\')">Ver treino <span aria-hidden="true">→</span></button></div>'
+      +'</article>';
   }).join("");
   await refreshStudentResume();
 }
@@ -955,6 +1008,20 @@ async function loadStudentWorkoutHistory(){
 }
 window.jlLoadHistory=loadStudentWorkoutHistory;
 
+function safeStudentMediaUrl(value){
+  try{const url=new URL(value);return url.protocol==='https:'?url.href:'';}catch(e){return '';}
+}
+function openStudentGif(url,name){
+  const safe=safeStudentMediaUrl(url);if(!safe)return;
+  const modal=$("studentGifModal"),img=$("studentGifModalImage");
+  img.src=safe;img.alt='Demonstração ampliada: '+(name||'exercício');
+  modal.classList.add('show');document.body.style.overflow='hidden';
+}
+function closeStudentGif(){
+  const modal=$("studentGifModal"),img=$("studentGifModalImage");
+  modal.classList.remove('show');img.removeAttribute('src');document.body.style.overflow='';
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$("studentGifModal")?.classList.contains('show'))closeStudentGif();});
 function openStudentWorkout(workoutSessionId){
   const workout=(window.jlWorkoutSessions||[]).find(x=>x.id===workoutSessionId);
   if(!workout)return;
@@ -963,15 +1030,19 @@ function openStudentWorkout(workoutSessionId){
   const schedule=window.jlStudentSchedule||[];
   const days=schedule.filter(x=>x.workout_session_id===workoutSessionId).map(x=>studentWeekdays[x.weekday]||'').filter(Boolean);
   $("studentWorkoutDetailTitle").textContent=workout.name;
-  $("studentWorkoutDetailMeta").textContent=(days.length?'Na semana: '+days.join(', ')+' · ':'')+prescriptions.length+' exercício(s)';
+  $("studentWorkoutDetailMeta").textContent=(days.length?'Na semana: '+days.join(', ')+' · ':'')+'Confira a prescrição e as demonstrações dos exercícios.';
+  $("studentWorkoutDetailCount").textContent=prescriptions.length+' EXERCÍCIO'+(prescriptions.length===1?'':'S');
   const container=$("studentWorkoutDetailExercises");
   container.innerHTML=prescriptions.map((item,index)=>{
     const ex=map.get(item.exercise_id);if(!ex)return '';
     const reps=item.rep_min===item.rep_max?String(item.rep_min):(item.rep_min+'–'+item.rep_max);
-    let video='';
-    try{const url=new URL(ex.video_url);if(url.protocol==='https:'&&['youtube.com','www.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(url.hostname))video='<a class="student-video" href="'+escapeHtml(url.href)+'" target="_blank" rel="noopener noreferrer">Assistir demonstração ↗</a>';}catch(e){}
-    return '<article class="student-detail-exercise"><h3>'+String(index+1)+'. '+escapeHtml(ex.name)+'</h3><p><strong>'+escapeHtml(String(item.sets))+' séries · '+escapeHtml(reps)+' repetições</strong>'+(item.warmup_sets?' · '+escapeHtml(String(item.warmup_sets))+' aquecimento':'')+'</p>'+(ex.description?'<p>'+escapeHtml(ex.description)+'</p>':'')+video+'</article>';
+    const gif=safeStudentMediaUrl(ex.gif_url||'');
+    const video=safeStudentMediaUrl(ex.video_url||'');
+    const gifMarkup=gif?'<img class="student-detail-gif" src="'+escapeHtml(gif)+'" alt="Demonstração de '+escapeHtml(ex.name)+'" data-student-gif="'+escapeHtml(gif)+'" data-exercise-name="'+escapeHtml(ex.name)+'" loading="lazy"><p class="student-gif-hint">Toque no GIF para ampliar</p>':'';
+    const links=video?'<div class="student-detail-links"><a href="'+escapeHtml(video)+'" target="_blank" rel="noopener noreferrer">▶ Assistir vídeo demonstrativo ↗</a></div>':'';
+    return '<article class="student-detail-exercise"><div class="student-detail-exercise-head"><span class="student-detail-number">'+String(index+1).padStart(2,'0')+'</span><h3>'+escapeHtml(ex.name)+'</h3></div><p class="student-detail-prescription"><strong>'+escapeHtml(String(item.sets))+' séries · '+escapeHtml(reps)+' repetições</strong>'+(Number(item.warmup_sets)>0?' · '+escapeHtml(String(item.warmup_sets))+' série(s) de aquecimento':'')+'</p>'+gifMarkup+(ex.description?'<p>'+escapeHtml(ex.description)+'</p>':'')+links+'</article>';
   }).join('')||'<div class="student-mini-card"><p>Os exercícios deste treino ainda não foram cadastrados.</p></div>';
+  container.querySelectorAll('[data-student-gif]').forEach(img=>img.addEventListener('click',()=>openStudentGif(img.dataset.studentGif,img.dataset.exerciseName)));
   $("studentStartWorkout").onclick=()=>startStudentWorkout(workoutSessionId);
   goStudentPanel('workoutDetail');
 }
@@ -988,7 +1059,7 @@ async function startStudentWorkout(workoutSessionId){
   if(prescriptionError){alert("Não foi possível carregar a ficha: "+prescriptionError.message);overlay.classList.add("hidden");return;}
   const ids=[...new Set((prescriptions||[]).map(x=>x.exercise_id).filter(Boolean))];
   let exerciseRows=[];
-  if(ids.length){const result=await db.from("exercises").select("id,name,description,video_url").in("id",ids);if(result.error){alert("Não foi possível carregar os exercícios: "+result.error.message);overlay.classList.add("hidden");return;}exerciseRows=result.data||[];}
+  if(ids.length){const result=await db.from("exercises").select("id,name,description,video_url,gif_url").in("id",ids);if(result.error){alert("Não foi possível carregar os exercícios: "+result.error.message);overlay.classList.add("hidden");return;}exerciseRows=result.data||[];}
   const exerciseMap=new Map(exerciseRows.map(x=>[x.id,x]));
   const {data:logs,error:logsError}=await db.from("workout_logs").select("id,started_at,finished_at,performed_at,duration_seconds").eq("student_id",window.jlStudentId).eq("workout_session_id",workoutSessionId).order("performed_at",{ascending:false}).limit(30);
   if(logsError){alert("Não foi possível consultar o histórico: "+logsError.message);overlay.classList.add("hidden");return;}
@@ -1166,7 +1237,7 @@ async function deleteStudent(student){
 async function loadExercises(){
   $("exerciseList").innerHTML='<div class="empty">Carregando exercícios...</div>';
   const {data,error}=await db.from("exercises")
-    .select("id,name,description,video_url,created_at")
+    .select("id,name,description,video_url,gif_url,created_at")
     .order("name",{ascending:true});
 
   if(error){
@@ -1194,6 +1265,7 @@ function renderExercises(){
     <div class="exercise">
       <div class="exercise-name">${escapeHtml(ex.name)}</div>
       ${ex.description?`<div class="exercise-description">${escapeHtml(ex.description)}</div>`:""}
+      ${ex.gif_url?`<img class="student-admin-gif-thumb" src="${escapeHtml(ex.gif_url)}" alt="GIF de ${escapeHtml(ex.name)}">`:""}
       ${ex.video_url?`<a class="video-link" href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener noreferrer">▶ Assistir vídeo demonstrativo</a>`:""}
       <div class="exercise-actions">
         <button class="secondary" data-edit-exercise="${ex.id}">Editar</button>
@@ -1224,7 +1296,12 @@ $("exerciseForm").addEventListener("submit",async e=>{
   const name=$("exerciseName").value.trim();
   const description=$("exerciseDescription").value.trim()||null;
   const video_url=$("exerciseVideo").value.trim()||null;
+  const gif_url=$("exerciseGif").value.trim()||null;
 
+  if(gif_url){
+    try{const parsed=new URL(gif_url);if(parsed.protocol!=='https:'){throw new Error('https obrigatório');}}
+    catch{$("exerciseMessage").textContent="Informe um link HTTPS direto para o GIF.";return;}
+  }
   if(video_url){
     try{
       const parsed=new URL(video_url);
@@ -1241,7 +1318,7 @@ $("exerciseForm").addEventListener("submit",async e=>{
   $("saveExerciseButton").disabled=true;
   $("exerciseMessage").textContent="Salvando...";
 
-  const payload={name,description,video_url};
+  const payload={name,description,video_url,gif_url};
   let result;
 
   if(editingExerciseId){
@@ -1267,6 +1344,7 @@ function startExerciseEdit(ex){
   $("exerciseName").value=ex.name||"";
   $("exerciseDescription").value=ex.description||"";
   $("exerciseVideo").value=ex.video_url||"";
+  $("exerciseGif").value=ex.gif_url||"";
   $("exerciseFormTitle").textContent="Editar exercício";
   $("saveExerciseButton").textContent="Salvar alterações";
   $("cancelExerciseEdit").classList.remove("hidden");
