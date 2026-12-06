@@ -185,6 +185,30 @@ select:focus{border-color:var(--blue)}
 
 
 .student-back{border:1px solid var(--border);background:transparent;color:#c9d7e9;border-radius:9px;padding:10px 12px;font-size:13px;font-weight:700;margin:2px 0 12px}.student-detail-exercise{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0}.student-detail-exercise h3{font-size:15px;margin:0 0 6px}.student-detail-exercise p{font-size:13px;line-height:1.45;color:var(--muted);margin:5px 0}.student-detail-exercise .student-video{display:inline-block;margin-top:7px}.student-start-workout{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;font-size:16px;font-weight:800;padding:15px;margin:16px 0 24px}.student-bottom-nav{grid-template-columns:repeat(3,1fr)}
+
+/* HOME — refinamento visual Beta 6 */
+#studentAreaScreen>header{padding:9px 0 10px;margin-bottom:17px;border-bottom-color:#273244}
+#studentAreaScreen .header-logo{width:36px;height:36px;flex:0 0 36px}
+#studentAreaScreen .student-brand{gap:9px}
+#studentAreaScreen .student-brand .brand-name{font-size:12px;letter-spacing:1.25px}
+#studentAreaScreen .student-brand .brand-sub{font-size:8px;letter-spacing:1.25px}
+#studentPanelHome .page-title{font-size:23px;letter-spacing:-.45px;margin:4px 0 3px}
+#studentPanelHome .page-subtitle{font-size:12px;margin-bottom:17px}
+#studentPanelHome .student-section-title{font-size:13px;font-weight:750;letter-spacing:.15px;margin:19px 0 9px}
+#studentPanelHome .student-next-card{background:linear-gradient(145deg,#1b2636 0%,#151d29 100%);border:1px solid #34465f;border-radius:14px;padding:16px;margin-bottom:17px;box-shadow:0 8px 22px #0002}
+#studentPanelHome .student-next-card small{display:block;color:#91b8ec;font-size:9px;font-weight:750;letter-spacing:1.15px}
+#studentPanelHome .student-next-card h3{font-size:19px;line-height:1.2;letter-spacing:-.25px;margin:8px 0 5px;color:#f3f6fb}
+#studentPanelHome .student-next-card p{font-size:11px;line-height:1.45;color:#aebbd0;margin:0 0 13px}
+#studentPanelHome .student-action{background:#315f99;border:1px solid #4779b4;border-radius:9px;padding:10px 13px;font-size:11px;letter-spacing:.1px}
+#studentPanelHome .student-week{gap:5px;padding:2px 0 8px}
+#studentPanelHome .student-day{background:#151c27;border:1px solid #293445;border-radius:9px;padding:9px 2px;min-height:57px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+#studentPanelHome .student-day strong{font-size:9px;font-weight:750;color:#b9c6d8;margin-bottom:7px}
+#studentPanelHome .student-day span{font-size:8px;line-height:1.25;color:#8796aa;overflow-wrap:anywhere}
+#studentResumeBanner{background:#182638;border-color:#365477;border-radius:10px;padding:10px 12px;margin:0 0 14px;box-shadow:0 5px 16px #0002}
+#studentResumeBanner strong{font-size:11px;color:#a9cafa;letter-spacing:.2px}
+#studentResumeBanner span{font-size:11px;color:#d5dfed}
+@media(max-width:360px){#studentPanelHome .student-day{padding-left:1px;padding-right:1px}#studentPanelHome .student-day strong{font-size:8px}#studentPanelHome .student-day span{font-size:7px}}
+
 </style>
 </head>
 <body>
@@ -779,20 +803,37 @@ function goStudentPanel(name){
 }
 function resumeOpenWorkout(){if(jlActiveWorkoutId)startStudentWorkout(jlActiveWorkoutId)}
 function updateNextWorkout(schedule,sessions){
-  const box=$("studentNextWorkout"),today=new Date().getDay();
-  const candidates=[];
-  for(let offset=0;offset<7;offset++){const day=(today+offset)%7;const row=schedule.find(x=>Number(x.weekday)===day);if(row){const session=sessions.find(x=>x.id===row.workout_session_id);if(session){candidates.push({session,day,offset});break}}}
-  if(!candidates.length){box.innerHTML='<small>PRÓXIMO TREINO</small><h3>Programação em preparação</h3><p>Seu treinador ainda não definiu os próximos treinos.</p>';return}
-  const c=candidates[0],dayName=c.offset===0?'Hoje':c.offset===1?'Amanhã':studentWeekdays[c.day];
-  box.innerHTML='<small>'+dayName.toUpperCase()+'</small><h3>'+escapeHtml(c.session.name)+'</h3><p>Seu próximo treino programado</p>';const action=document.createElement("button");action.className="student-action";action.textContent="Abrir próximo treino →";action.addEventListener("click",()=>openStudentWorkout(c.session.id));box.appendChild(action);
+  window.jlStudentSchedule=schedule||[];
+  window.jlWorkoutSessions=sessions||[];
+  renderHomeWorkoutCard();
+}
+function renderHomeWorkoutCard(){
+  const box=$("studentNextWorkout");if(!box)return;
+  const activeId=jlActiveWorkoutId;
+  if(activeId){
+    const active=(window.jlWorkoutSessions||[]).find(x=>x.id===activeId);
+    box.innerHTML='<small>TREINO EM ANDAMENTO</small><h3>'+escapeHtml(active?.name||"Seu treino")+'</h3><p>Você já começou esta sessão. Continue de onde parou.</p>';
+    const action=document.createElement("button");action.className="student-action";action.textContent="Retomar treino →";action.addEventListener("click",()=>resumeOpenWorkout());box.appendChild(action);return;
+  }
+  const schedule=window.jlStudentSchedule||[],sessions=window.jlWorkoutSessions||[],today=new Date().getDay();
+  let candidate=null;
+  for(let offset=0;offset<7;offset++){
+    const day=(today+offset)%7,row=schedule.find(x=>Number(x.weekday)===day);
+    if(row){const session=sessions.find(x=>x.id===row.workout_session_id);if(session){candidate={session,day,offset};break;}}
+  }
+  if(!candidate){box.innerHTML='<small>SEU PRÓXIMO TREINO</small><h3>Programação em preparação</h3><p>Seu treinador ainda não definiu os próximos treinos.</p>';return;}
+  const dayName=candidate.offset===0?'Hoje':candidate.offset===1?'Amanhã':studentWeekdays[candidate.day];
+  box.innerHTML='<small>SEU PRÓXIMO TREINO · '+dayName.toUpperCase()+'</small><h3>'+escapeHtml(candidate.session.name)+'</h3><p>Seu próximo treino programado</p>';
+  const action=document.createElement("button");action.className="student-action";action.textContent="Abrir próximo treino →";action.addEventListener("click",()=>openStudentWorkout(candidate.session.id));box.appendChild(action);
 }
 async function refreshStudentResume(){
  const banner=$("studentResumeBanner");if(!window.jlStudentId||!banner)return;
  const {data,error}=await db.from("workout_logs").select("id,workout_session_id,started_at,performed_at").eq("student_id",window.jlStudentId).is("finished_at",null).order("performed_at",{ascending:false}).limit(1);
- if(error||!data?.length){banner.classList.remove("show");jlActiveWorkoutId=null;return}
+ if(error||!data?.length){banner.classList.remove("show");jlActiveWorkoutId=null;renderHomeWorkoutCard();return}
  const log=data[0];jlActiveWorkoutId=log.workout_session_id;
  const session=(window.jlWorkoutSessions||[]).find(x=>x.id===log.workout_session_id);
  $("studentResumeName").textContent=(session?.name||"Treino")+" · toque para continuar";banner.classList.add("show");
+ renderHomeWorkoutCard();
 }
 
 async function loadStudentArea(user){
