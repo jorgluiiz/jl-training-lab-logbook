@@ -183,6 +183,8 @@ select:focus{border-color:var(--blue)}
 @media(max-width:360px){.student-area{padding-left:11px;padding-right:11px}.student-day strong{font-size:9px}.student-day span{font-size:8px}}
 #integratedWorkoutOverlay{z-index:5000}
 
+
+.student-back{border:1px solid var(--border);background:transparent;color:#c9d7e9;border-radius:9px;padding:10px 12px;font-size:13px;font-weight:700;margin:2px 0 12px}.student-detail-exercise{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0}.student-detail-exercise h3{font-size:15px;margin:0 0 6px}.student-detail-exercise p{font-size:13px;line-height:1.45;color:var(--muted);margin:5px 0}.student-detail-exercise .student-video{display:inline-block;margin-top:7px}.student-start-workout{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;font-size:16px;font-weight:800;padding:15px;margin:16px 0 24px}.student-bottom-nav{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -246,19 +248,22 @@ select:focus{border-color:var(--blue)}
     <h1 class="page-title" id="studentWelcome">Olá!</h1><p class="page-subtitle">Bem-vindo à sua área de treinamento.</p>
     <h2 class="student-section-title">Próximo treino</h2><div id="studentNextWorkout" class="student-next-card"><small>Preparando sua programação</small><h3>Carregando...</h3></div>
     <h2 class="student-section-title">Minha semana</h2><div id="studentWeek" class="student-week"><div class="empty">Carregando semana...</div></div>
-    <h2 class="student-section-title">Hábitos</h2><div class="student-mini-card"><h3>💧 Água · 👟 Passos</h3><p>Seus registros de hábitos aparecerão aqui.</p><button class="student-action" style="margin-top:10px" onclick="goStudentPanel('habits')">Acessar hábitos</button></div>
-    <h2 class="student-section-title">Evolução</h2><div class="student-shortcuts"><button class="student-shortcut" onclick="goStudentPanel('progress')">📈 Progresso dos treinos<span>Histórico e desempenho</span></button><button class="student-shortcut" onclick="goStudentPanel('personal')">⚖️ Progresso pessoal<span>Dados dos feedbacks</span></button></div>
   </div>
-  <div id="studentPanelWorkouts" class="student-panel"><h1 class="page-title">Treinos</h1><p class="page-subtitle">Sua programação de treinamento.</p><div id="studentWorkouts"><div class="empty">Carregando treinos...</div></div></div>
+  <div id="studentPanelWorkouts" class="student-panel"><h1 class="page-title">Minha ficha</h1><p class="page-subtitle">Selecione um treino para conferir os exercícios.</p><div id="studentWorkouts"><div class="empty">Carregando treinos...</div></div></div>
+  <div id="studentPanelWorkoutDetail" class="student-panel">
+    <button class="student-back" type="button" onclick="goStudentPanel('workouts')">← Voltar para minha ficha</button>
+    <h1 class="page-title" id="studentWorkoutDetailTitle">Treino</h1>
+    <p class="page-subtitle" id="studentWorkoutDetailMeta">Confira os exercícios deste treino.</p>
+    <div id="studentWorkoutDetailExercises"></div>
+    <button class="student-start-workout" id="studentStartWorkout" type="button">Iniciar treino</button>
+  </div>
   <div id="studentPanelProgress" class="student-panel"><h1 class="page-title">Progresso dos treinos</h1><div class="student-mini-card"><h3>Histórico de treinos</h3><p>Seus registros e gráficos de evolução aparecerão aqui após as sessões concluídas.</p></div></div>
   <div id="studentPanelPersonal" class="student-panel"><h1 class="page-title">Progresso pessoal</h1><div class="student-mini-card"><h3>Acompanhamento</h3><p>Esta área reunirá os dados de peso e medidas enviados nos seus feedbacks semanais.</p></div></div>
   <div id="studentPanelHabits" class="student-panel"><h1 class="page-title">Hábitos</h1><div class="student-mini-card"><h3>Hábitos diários</h3><p>Em breve: água, passos e seus outros indicadores de rotina.</p></div></div>
   <div id="studentPanelProfile" class="student-panel"><h1 class="page-title">Perfil</h1><div class="student-profile-card"><h3 id="studentProfileName">Aluno</h3><p id="studentProfileEmail" class="page-subtitle"></p><button class="student-action" id="studentLogout" type="button">Sair da conta</button></div></div>
   <nav class="student-bottom-nav" id="studentBottomNav" aria-label="Navegação do aluno">
     <button class="active" data-student-panel="home" onclick="goStudentPanel('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
-    <button data-student-panel="workouts" onclick="goStudentPanel('workouts')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h12v16H8zM4 7v13h12M11 8h6M11 12h6M11 16h4"/></svg><span>Treinos</span></button>
-    <button data-student-panel="progress" onclick="goStudentPanel('progress')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7M16 6h4v4"/></svg><span>Progresso</span></button>
-    <button data-student-panel="habits" onclick="goStudentPanel('habits')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M5.5 5.5l2 2"/></svg><span>Hábitos</span></button>
+    <button data-student-panel="workouts" onclick="goStudentPanel('workouts')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h12v16H8zM4 7v13h12M11 8h6M11 12h6M11 16h4"/></svg><span>Ficha</span></button>
     <button data-student-panel="profile" onclick="goStudentPanel('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.2-5 7-5s6.2 1.6 7 5"/></svg><span>Perfil</span></button>
   </nav>
 </section>
@@ -766,13 +771,13 @@ $("studentLogout").addEventListener("click",()=>db.auth.signOut());
 const studentWeekdays=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 let jlActiveWorkoutId=null;
 function goStudentPanel(name){
-  const names=['home','workouts','progress','habits','profile','personal'];
+  const names=['home','workouts','workoutDetail','profile'];
   names.forEach(n=>{const panel=$("studentPanel"+n[0].toUpperCase()+n.slice(1));if(panel)panel.classList.toggle("active",n===name)});
-  document.querySelectorAll(".student-bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.studentPanel===name));
-  if(name==="personal")$("studentPanelPersonal").classList.add("active");
+  const activeNav=name==='workoutDetail'?'workouts':name;
+  document.querySelectorAll(".student-bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.studentPanel===activeNav));
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function resumeOpenWorkout(){if(jlActiveWorkoutId)openStudentWorkout(jlActiveWorkoutId)}
+function resumeOpenWorkout(){if(jlActiveWorkoutId)startStudentWorkout(jlActiveWorkoutId)}
 function updateNextWorkout(schedule,sessions){
   const box=$("studentNextWorkout"),today=new Date().getDay();
   const candidates=[];
@@ -850,18 +855,13 @@ async function loadStudentArea(user){
     exerciseRows=data||[];
   }
   const exerciseMap=new Map(exerciseRows.map(x=>[x.id,x]));
+  window.jlStudentPrescriptions=prescriptions||[];
+  window.jlStudentExerciseMap=exerciseMap;
+  window.jlStudentSchedule=schedule;
   $("studentWorkouts").innerHTML=sessions.map(session=>{
     const items=(prescriptions||[]).filter(x=>x.workout_session_id===session.id).sort((a,b)=>a.position-b.position);
     const days=schedule.filter(x=>x.workout_session_id===session.id).map(x=>studentWeekdays[x.weekday]||"").filter(Boolean);
-    const body=items.length?items.map(item=>{
-      const ex=exerciseMap.get(item.exercise_id);
-      if(!ex)return '';
-      const reps=item.rep_min===item.rep_max?String(item.rep_min):(item.rep_min+"–"+item.rep_max);
-      let video="";
-      try{const url=new URL(ex.video_url);if(url.protocol==="https:"&&["youtube.com","www.youtube.com","youtu.be","www.youtube-nocookie.com"].includes(url.hostname))video='<a class="student-video" href="'+escapeHtml(url.href)+'" target="_blank" rel="noopener noreferrer">Assistir demonstração ↗</a>';}catch(e){}
-      return '<div class="student-exercise"><strong>'+escapeHtml(ex.name)+'</strong><p>'+escapeHtml(String(item.sets))+' séries · '+escapeHtml(reps)+' repetições'+(item.warmup_sets? ' · '+escapeHtml(String(item.warmup_sets))+' aquecimento':'')+'</p>'+(ex.description?'<p>'+escapeHtml(ex.description)+'</p>':'')+video+'</div>';
-    }).join(""):'<p class="message">Os exercícios desta sessão ainda não foram adicionados.</p>';
-    return '<article class="student-session"><h3>'+escapeHtml(session.name)+'</h3>'+(days.length?'<p class="plan-meta">Na semana: '+escapeHtml(days.join(", ") )+'</p>':'')+body+'<button class="open-workout" type="button" onclick="openStudentWorkout(\''+session.id+'\')">Abrir treino →</button></article>';
+    return '<article class="student-session"><h3>'+escapeHtml(session.name)+'</h3>'+(days.length?'<p class="plan-meta">Na semana: '+escapeHtml(days.join(", "))+'</p>':'')+'<p class="page-subtitle">'+items.length+' exercício(s) na programação</p><button class="open-workout" type="button" onclick="openStudentWorkout(\''+session.id+'\')">Ver treino →</button></article>';
   }).join("");
   await refreshStudentResume();
 }
@@ -914,7 +914,28 @@ async function loadStudentWorkoutHistory(){
 }
 window.jlLoadHistory=loadStudentWorkoutHistory;
 
-async function openStudentWorkout(workoutSessionId){
+function openStudentWorkout(workoutSessionId){
+  const workout=(window.jlWorkoutSessions||[]).find(x=>x.id===workoutSessionId);
+  if(!workout)return;
+  const prescriptions=(window.jlStudentPrescriptions||[]).filter(x=>x.workout_session_id===workoutSessionId).sort((a,b)=>a.position-b.position);
+  const map=window.jlStudentExerciseMap||new Map();
+  const schedule=window.jlStudentSchedule||[];
+  const days=schedule.filter(x=>x.workout_session_id===workoutSessionId).map(x=>studentWeekdays[x.weekday]||'').filter(Boolean);
+  $("studentWorkoutDetailTitle").textContent=workout.name;
+  $("studentWorkoutDetailMeta").textContent=(days.length?'Na semana: '+days.join(', ')+' · ':'')+prescriptions.length+' exercício(s)';
+  const container=$("studentWorkoutDetailExercises");
+  container.innerHTML=prescriptions.map((item,index)=>{
+    const ex=map.get(item.exercise_id);if(!ex)return '';
+    const reps=item.rep_min===item.rep_max?String(item.rep_min):(item.rep_min+'–'+item.rep_max);
+    let video='';
+    try{const url=new URL(ex.video_url);if(url.protocol==='https:'&&['youtube.com','www.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(url.hostname))video='<a class="student-video" href="'+escapeHtml(url.href)+'" target="_blank" rel="noopener noreferrer">Assistir demonstração ↗</a>';}catch(e){}
+    return '<article class="student-detail-exercise"><h3>'+String(index+1)+'. '+escapeHtml(ex.name)+'</h3><p><strong>'+escapeHtml(String(item.sets))+' séries · '+escapeHtml(reps)+' repetições</strong>'+(item.warmup_sets?' · '+escapeHtml(String(item.warmup_sets))+' aquecimento':'')+'</p>'+(ex.description?'<p>'+escapeHtml(ex.description)+'</p>':'')+video+'</article>';
+  }).join('')||'<div class="student-mini-card"><p>Os exercícios deste treino ainda não foram cadastrados.</p></div>';
+  $("studentStartWorkout").onclick=()=>startStudentWorkout(workoutSessionId);
+  goStudentPanel('workoutDetail');
+}
+
+async function startStudentWorkout(workoutSessionId){
   const overlay=$("integratedWorkoutOverlay"),frame=$("integratedWorkoutFrame");
   const workout=(window.jlWorkoutSessions||[]).find(x=>x.id===workoutSessionId);
   if(!workout||!window.jlStudentId)return;
